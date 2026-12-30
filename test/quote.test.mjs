@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {quote} from '../quote.mjs'
+import {quote,launchAmount} from '../quote.mjs'
+test('launch at $0.001 for stable and volatile pairs',()=>{
+  const unit = 10n**18n
+  assert.equal(launchAmount(100n*unit,unit),100000n*unit)
+  assert.equal(launchAmount(unit/2n,600n*unit),300000n*unit)
+  assert.throws(()=>launchAmount(unit,0n))
+})
 const pool = {base:10000n,paxi:50000n,supply:20000n}
 test('match the pool with 0.5% slippage bounds',()=>{
   assert.deepEqual(quote(pool,1000n,false),{base:1000n,paxi:5000n,minBase:995n,minPaxi:4975n})

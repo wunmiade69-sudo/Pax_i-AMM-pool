@@ -1,8 +1,11 @@
 import {BrowserProvider, JsonRpcProvider, Contract, formatEther as fmt, parseEther} from 'ethers'
-import {quote} from './quote.mjs'
+import {quote,launchAmount} from './quote.mjs'
 
 const token = '0xeda04581461bc308e60052fe489e20c3f78d6e4e'
 const addresses = {
+  CAKE:'0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82',
+  ETH:'0x2170ed0880ac9a755fd29b2688956bd959f933f8',
+  BTCB:'0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c',
   USDC:'0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d',
   USDT:'0x55d398326f99059ff775485246999027b3197955',
   BNB:'0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c'
@@ -52,7 +55,7 @@ async function refresh() {
   pool = {base,paxi,supply}
   text('base',fmt(base))
   text('paxi',fmt(paxi))
-  text('rate',supply ? `1 PAXI ≈ ${+(Number(base)/Number(paxi)).toPrecision(8)} ${symbol}` : 'First deposit sets the price')
+  text('rate',supply ? `1 PAXI ≈ ${+(Number(base)/Number(paxi)).toPrecision(8)} ${symbol}` : 'Target starting price: $0.001 per PAXI')
   if (!owner) return
   const stable = symbol === 'BNB' ? null : new Contract(baseAddress,erc,provider)
   const [native,tokens,shares,approved,lpApproved,balance,allowed] = await Promise.all([
@@ -67,20 +70,23 @@ async function refresh() {
 function preview() {
   order = undefined
   const first = pool && !pool.supply && !removing
-  $('match').readOnly = !first
-  if (!first) $('match').value = ''
+  const stable = symbol === 'USDC' || symbol === 'USDT'
+  $('conversion').hidden = !first || stable
+  text('usdLabel',`Enter the current USD price of 1 ${symbol}`)
+  $('match').value = ''
   text('unit',removing ? 'LP' : symbol)
   text('quote','')
   text('action',!signer ? 'Connect wallet' : !wallet ? 'Refresh balances' : removing ? 'Remove liquidity' : first ? 'Create pool & add liquidity' : 'Add liquidity')
   $('action').disabled = !!wallet
   text('balance',wallet ? `Available: ${fmt(removing ? wallet.shares : wallet.balance)}` : removing ? 'Redeem' : 'Deposit')
   text('other',removing ? 'Estimated withdrawal' : wallet ? `Available: ${fmt(wallet.tokens)} PAXI` : 'Matching deposit')
-  if (first) text('quote','Enter both amounts to set the initial price.')
+  if (first) text('quote',stable ? `1 ${symbol} = 1,000 PAXI, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per PAXI.')
   if (!pool || !$('amount').value) return
   try {
     const amount = parseEther($('amount').value)
-    const q = quote(pool,amount,removing,first && $('match').value ? parseEther($('match').value) : undefined)
-    if (!first) $('match').value = fmt(q.paxi)
+    const initial = first ? launchAmount(amount,stable ? parseEther('1') : parseEther($('usd').value || '0')) : undefined
+    const q = quote(pool,amount,removing,initial)
+    $('match').value = fmt(q.paxi)
     const price = first ? `Starting price: 1 PAXI ≈ ${+(Number(q.base)/Number(q.paxi)).toPrecision(9)} ${symbol}. ` : ''
     text('quote',`${price}${removing ? `Receive ≈ ${fmt(q.base)} ${symbol} plus PAXI. ` : ''}Minimums: ${fmt(q.minBase)} ${symbol} and ${fmt(q.minPaxi)} PAXI`)
     if (!wallet) return
@@ -161,10 +167,10 @@ for (const tab of ['add','remove']) $(tab).onclick = () => {
 $('refresh').onclick = () => run(refresh)
 $('action').onclick = () => run(transact)
 $('amount').oninput = preview
-$('match').oninput = preview
+$('usd').oninput = preview
 $('symbol').onchange = () => {
   symbol = $('symbol').value
-  $('amount').value = $('match').value = ''
+  $('amount').value = $('match').value = $('usd').value = ''
   $('tx').hidden = true
   run(refresh)
 }

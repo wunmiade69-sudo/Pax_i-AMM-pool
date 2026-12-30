@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paxi Pool · BNB Smart Chain</title>
+<title>Goke Token · BNB Smart Chain</title>
 <link rel="stylesheet" href="style.css">
-<header><strong><span>≈</span> Paxi Pool</strong><aside>BNB Smart Chain</aside></header>
+<header><strong><span>≈</span> Goke Token</strong><aside>BNB Smart Chain</aside></header>
 <main>
   <section>
     <h1 id="heading">PAXI / USDC</h1>
@@ -18,11 +18,12 @@
   </section>
   <article>
     <nav><button id="add" aria-pressed="true">Add</button><button id="remove" aria-pressed="false">Remove</button></nav>
-    <h2>PAXI / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option></select></h2>
+    <h2>PAXI / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option><option>CAKE</option><option>ETH</option><option>BTCB</option></select></h2>
     <p id="hint">PancakeSwap V2 · BSC mainnet</p>
     <small id="wallet"></small>
+    <label id="conversion" hidden><small id="usdLabel"></small><span><input id="usd" inputmode="decimal" placeholder="0.0"><b>USD</b></span></label>
     <label><small id="balance">Deposit</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b id="unit">BNB</b></span></label>
-    <label><small id="other">Matching deposit</small><span><input id="match" inputmode="decimal" placeholder="0.0"><b>PAXI</b></span></label>
+    <label><small id="other">Matching deposit</small><span><input id="match" readonly placeholder="0.0"><b>PAXI</b></span></label>
     <p id="quote"></p>
     <p>Check the price before signing. Slippage limit: 0.5%.</p>
     <button id="action">Connect wallet</button>

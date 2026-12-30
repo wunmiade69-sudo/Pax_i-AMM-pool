@@ -1,3 +1,9 @@
+// All supported assets and USD inputs use 18 decimal places.
+export function launchAmount(amount, usdPerAsset) {
+  if (usdPerAsset <= 0n) throw Error('Enter the current USD price of the pair token.')
+  return amount * usdPerAsset * 1000n / 10n**18n
+}
+
 export function quote(pool, amount, removing, initial) {
   const empty = !pool.supply && !pool.base && !pool.paxi
   if (empty && (removing || !initial)) throw Error('Enter both starting amounts.')
