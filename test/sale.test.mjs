@@ -20,11 +20,11 @@ test('three timed batches deliver immediately and settle to treasury',async t=>{
   }
   const unit = 10n**18n
   const start = (await rpc.getBlock('latest')).timestamp + 100
-  const sale = await deploy(GokePresale,treasury,[start,start+100,start+200,start+300],[1000,2000,3000])
+  const sale = await deploy(GokePresale,treasury,[start,start+100,start+200,start+300],[100000,200000,300000])
   const token = new Contract(await sale.token(),GokeToken.abi,buyer)
   assert.equal(await token.symbol(),'GOKE')
   assert.equal(await token.totalSupply(),1000000000n*unit)
-  assert.equal(await token.balanceOf(sale.target),6000n*unit)
+  assert.equal(await token.balanceOf(sale.target),600000n*unit)
   // Local-only payment stand-in with the same 18 decimals.
   const mock = await deploy(GokeToken)
   const usdc = new Contract(await sale.USDC(),GokeToken.abi,buyer)
@@ -37,16 +37,35 @@ test('three timed batches deliver immediately and settle to treasury',async t=>{
     await rpc.send('evm_mine',[])
   }
   await advance(start)
+  await assert.rejects(sale.buy.staticCall(1,unit),/Eligibility/)
+  await assert.rejects(sale.setEligibility.staticCall(buyer.address,start+300),/Treasury/)
+  const reviewer = sale.connect(await rpc.getSigner(1))
+  await (await reviewer.setEligibility(buyer.address,start+100)).wait()
   await assert.rejects(sale.buy.staticCall(1,unit))
-  await (await usdc.approve(sale.target,6n*unit)).wait()
+  const approval = await (await usdc.approve(sale.target,6n*unit)).wait()
   await assert.rejects(sale.releaseUnsold.staticCall())
   await assert.rejects(sale.buy.staticCall(1,unit+1n))
   for (let i=1;i<=3;i++) {
-    if(i>1) await advance(start+100*(i-1))
+    if(i>1) {
+      await advance(start+100*(i-1))
+      await assert.rejects(sale.buy.staticCall(i,unit),/Eligibility/)
+      await (await reviewer.setEligibility(buyer.address,start+100*i)).wait()
+    }
     await assert.rejects(sale.buy.staticCall(i+1,unit))
-    await (await sale.buy(i,unit)).wait()
+    const tx = await (await sale.buy(i,unit)).wait()
+    await assert.rejects(sale.buy.staticCall(i,BigInt(i-1)*unit+1n),/Wallet limit/)
+    const {purchaseReceipt} = await import('../receipt.mjs')
+    const [record] = (await purchaseReceipt(rpc,sale.target,tx.hash)).entries
+    assert.equal(record.buyer,buyer.address)
+    assert.equal(record.batch,i)
+    assert.equal(record.received,1000n*unit)
+    assert.equal(record.paid,unit)
+    assert.equal(record.fee,3n*unit/100n)
+    assert.equal(record.total,103n*unit/100n)
+    await assert.rejects(purchaseReceipt(rpc,sale.target,approval.hash),/No purchase/)
+    await assert.rejects(purchaseReceipt(rpc,token.target,tx.hash),/No purchase/)
     assert.equal(await token.balanceOf(buyer.address),BigInt(i)*1000n*unit)
-    assert.equal(await usdc.balanceOf(treasury),BigInt(i)*unit)
+    assert.equal(await usdc.balanceOf(treasury),BigInt(i)*103n*unit/100n)
   }
   await advance(start+300)
   await assert.rejects(sale.buy.staticCall(3,unit))

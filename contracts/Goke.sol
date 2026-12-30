@@ -21,7 +21,18 @@ contract GokePresale is ReentrancyGuard {
     uint256[3] public caps;
     uint256[3] public sold;
 
-    event Purchased(address indexed buyer, uint256 indexed batch, uint256 paid, uint256 received);
+    mapping(address => uint256) public eligibleUntil;
+    mapping(uint256 => mapping(address => uint256)) public purchased;
+    event EligibilityUpdated(address indexed buyer, uint256 expiry);
+    event Purchased(address indexed buyer, uint256 indexed batch, uint256 paid, uint256 fee, uint256 received);
+
+    // The treasury records a time-limited off-chain review. Zero revokes access.
+    function setEligibility(address buyer, uint256 expiry) external {
+        require(msg.sender == treasury, "Treasury only");
+        require(buyer != address(0) && expiry <= times[3], "Invalid eligibility");
+        eligibleUntil[buyer] = expiry;
+        emit EligibilityUpdated(buyer, expiry);
+    }
 
     /// @param boundaries UTC Unix seconds: three starts and one exclusive end.
     /// @param allocations Whole GOKE per batch; stored on chain in base units.
@@ -50,13 +61,18 @@ contract GokePresale is ReentrancyGuard {
 
     function buy(uint256 batch, uint256 payment) external nonReentrant {
         require(batch != 0 && batch == activeBatch(), "Batch closed");
+        require(block.timestamp < eligibleUntil[msg.sender], "Eligibility required");
         require(payment > 0 && msg.sender != treasury, "Invalid purchase");
         uint256 amount = payment * 1000; // BSC USDC and GOKE both have 18 decimals.
         require(amount <= caps[batch-1] - sold[batch-1], "Exceeds remaining batch");
+        require(purchased[batch][msg.sender] + amount <= caps[batch-1] / 100, "Wallet limit");
+        purchased[batch][msg.sender] += amount;
         sold[batch-1] += amount;
-        USDC.safeTransferFrom(msg.sender, treasury, payment);
+        // Round up to the smallest USDC unit so splitting orders cannot avoid fees.
+        uint256 fee = (payment * 3 + 99) / 100; // 3% of the subtotal
+        USDC.safeTransferFrom(msg.sender, treasury, payment + fee);
         token.transfer(msg.sender, amount);
-        emit Purchased(msg.sender, batch, payment, amount);
+        emit Purchased(msg.sender, batch, payment, fee, amount);
     }
 
     function releaseUnsold() external nonReentrant {

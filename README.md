@@ -18,4 +18,6 @@ Verify both contracts and the treasury before setting `VITE_GOKE_PRESALE` in `.e
 
 ## Terms
 
-Each batch sells 1,000 GOKE per [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d). Both assets use 18 decimals. Approving USDC and buying are separate transactions. Purchases deliver GOKE immediately and are final. There is no automatic liquidity provision, vesting, price guarantee or refund. The PancakeSwap V2 page handles liquidity separately. The contracts have not been independently audited.
+All three batches charge a 3% purchase fee on top of the subtotal, rounded up to the smallest [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d) unit. For 1,000 GOKE, approve 1.03 USDC and buy with a 1 USDC subtotal. The treasury receives the full 1.03 USDC. Gas is separate. The receipt can be printed or retrieved using the purchase transaction hash.
+
+Each wallet is limited to 1% of each batch. The treasury records off-chain eligibility decisions using `setEligibility(wallet, expiry)` with Unix seconds or zero to revoke. This does not screen buyers automatically or establish compliance in any country. The sale delivers GOKE immediately without automatic refunds, vesting or liquidity provision. The contracts have not been independently audited.

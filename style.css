@@ -68,3 +68,15 @@ footer{padding:24px 0;border-top:1px solid var(--line)}footer b{margin-left:8px}
   .hero img{max-height:120px}#mode{padding:4px 8px;font-size:12px}
 }
 @media(max-width:370px){.top,header{flex-wrap:wrap}article{padding:16px}h2{font-size:19px}nav a{font-size:13px;padding-inline:6px}}
+details{border-top:1px solid #ffffff20;font-size:14px}
+summary{color:var(--gold);cursor:pointer;padding:12px 0;font-weight:700}
+details p{margin-bottom:12px}
+#receipt{width:min(92%,680px);margin:24px auto;overflow-wrap:anywhere}
+#receipt p,#lookup label{margin-bottom:14px}
+#print{margin-left:10px}
+#hash{display:block;font-size:16px}
+@media print{
+  body:has(#receipt:not([hidden]))>*:not(#receipt),#print{display:none}
+  :root,body,#receipt *{color:black;background:white;color-scheme:light}
+  #receipt .row{break-inside:avoid;border-color:#ccc}
+}

@@ -1,11 +1,12 @@
 import {BrowserProvider,Contract,JsonRpcProvider,formatEther,parseEther} from 'ethers'
 import {saleAbi,saleAddress} from './sale-config.mjs'
+import {purchaseFee,purchaseReceipt} from './receipt.mjs'
 
 const $ = id=>document.getElementById(id)
 const usdc = '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d'
 const paymentAbi = ['function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)']
 const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwork:true})
-let signer, batch, remaining, allowance, order
+let signer, batch, remaining, allowance, order, eligible, walletRoom
 const presets = document.querySelectorAll('#presets button')
 for (const button of presets) button.onclick = ()=>{
   $('amount').value = button.textContent
@@ -16,11 +17,16 @@ function preview() {
   order = undefined
   $('action').disabled = true
   $('receive').value = ''
+  $('fee').textContent = $('total').textContent = '—'
   for (const button of presets) button.setAttribute('aria-pressed',button.textContent === $('amount').value)
   $('action').textContent = batch || !saleAddress ? 'Enter an amount' : 'Presale not open'
   try {
     const payment = parseEther($('amount').value)
     if (payment <= 0n) return
+    const fee = purchaseFee(payment)
+    const total = payment+fee
+    $('fee').textContent = `${formatEther(fee)} USDC`
+    $('total').textContent = `${formatEther(total)} USDC`
     const [whole,fraction] = formatEther(payment*1000n).split('.')
     $('receive').value = BigInt(whole).toLocaleString('en-US') + (fraction==='0' ? '' : `.${fraction}`)
     if (!saleAddress) {
@@ -29,13 +35,21 @@ function preview() {
       return
     }
     if (!batch) return
+    if (signer && !eligible) {
+      $('action').textContent = 'Wallet eligibility required'
+      return
+    }
+    if (payment*1000n > walletRoom) {
+      $('action').textContent = 'Exceeds wallet limit'
+      return
+    }
     if (payment*1000n > remaining) {
       $('action').textContent = 'Exceeds remaining allocation'
       return
     }
-    const approve = signer && allowance < payment
-    $('action').textContent = !signer ? 'Connect wallet' : approve ? `Approve ${formatEther(payment)} USDC` : `Buy ${$('receive').value} GOKE`
-    order = {payment,approve,batch}
+    const approve = signer && allowance < total
+    $('action').textContent = !signer ? 'Connect wallet' : approve ? `Approve ${formatEther(total)} USDC` : `Buy for ${formatEther(total)} USDC`
+    order = {payment,total,approve,batch}
     $('action').disabled = false
   } catch { $('action').textContent = 'Enter a valid decimal amount' }
 }
@@ -49,7 +63,16 @@ async function refresh() {
     Promise.all([0,1,2].map(i=>sale.caps(i))),
     Promise.all([0,1,2].map(i=>sale.sold(i)))])
   if (asset.toLowerCase() !== usdc) throw Error('Unexpected payment asset.')
-  if (signer) allowance = await new Contract(usdc,paymentAbi,signer).allowance(signer.address,saleAddress)
+  walletRoom = active ? caps[Number(active)-1]/100n : 0n
+  if (signer && active) {
+    const [approved,expiry,used,block] = await Promise.all([
+      new Contract(usdc,paymentAbi,signer).allowance(signer.address,saleAddress),
+      sale.eligibleUntil(signer.address),sale.purchased(active,signer.address),signer.provider.getBlock('latest')])
+    allowance = approved
+    eligible = expiry > BigInt(block.timestamp)
+    walletRoom -= used
+  }
+  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules and risks before signing.` : 'No batch is currently active.'
   $('contract').href = `https://bscscan.com/address/${saleAddress}`
   $('token').href = `https://bscscan.com/token/${token}`
   const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,16).replace('T',' ')
@@ -73,22 +96,62 @@ async function submit() {
     for (const event of ['accountsChanged','chainChanged']) eth.on?.(event,()=>location.reload())
     return refresh()
   }
-  const {payment,approve,batch:expected} = order
+  const {payment,total,approve,batch:expected} = order
   const sale = new Contract(saleAddress,saleAbi,signer)
   if ((await signer.provider.getNetwork()).chainId !== 56n || await sale.activeBatch() !== BigInt(expected)) {
     throw Error('Network or batch changed. Refresh before continuing.')
   }
   const method = approve ? new Contract(usdc,paymentAbi,signer).approve : sale.buy
-  const args = [approve ? saleAddress : expected,payment]
+  const args = approve ? [saleAddress,total] : [expected,payment]
   if (await method.staticCall(...args) === false) throw Error('Approval failed.')
   const tx = await method(...args)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
   $('tx').hidden = false
   $('status').textContent = 'Awaiting confirmation…'
-  await tx.wait()
-  if (!approve) $('amount').value = ''
+  const confirmed = await tx.wait()
+  if (!approve) {
+    $('amount').value = ''
+    $('hash').value = confirmed.hash
+    await showReceipt(confirmed.hash)
+  }
   $('status').textContent = approve ? 'Approved. Confirm your purchase separately.' : 'Purchase confirmed. GOKE delivered.'
   await refresh()
+}
+
+async function showReceipt(hash) {
+  $('receipt').hidden = true
+  $('lookupStatus').textContent = 'Checking transaction…'
+  $('lookup').querySelector('button').disabled = true
+  try {
+    const record = await purchaseReceipt(signer?.provider || rpc,saleAddress,hash)
+    $('record').replaceChildren()
+    const add = (label,value)=>{
+      const row = document.createElement('div')
+      row.className = 'row'
+      const field = document.createElement('output')
+      field.textContent = value
+      row.append(label,field)
+      $('record').append(row)
+    }
+    add('Transaction',record.hash)
+    add('Presale',record.address)
+    add('Block',record.height)
+    add('Time (UTC)',record.date)
+    for (const entry of record.entries) {
+      add(`Batch ${entry.batch} · Buyer`,entry.buyer)
+      add('Subtotal',`${formatEther(entry.paid)} USDC`)
+      add('Fee (3%)',`${formatEther(entry.fee)} USDC`)
+      add('Total before gas',`${formatEther(entry.total)} USDC`)
+      add('Received',`${formatEther(entry.received)} GOKE`)
+    }
+    $('lookupStatus').textContent = ''
+    $('verify').href = `https://bscscan.com/tx/${record.hash}`
+    $('receipt').hidden = false
+    $('receipt').focus()
+  } catch (error) {
+    $('receipts').open = true
+    $('lookupStatus').textContent = error.shortMessage || error.message
+  } finally { $('lookup').querySelector('button').disabled = false }
 }
 
 async function run(task) {
@@ -106,6 +169,12 @@ async function run(task) {
 $('amount').oninput = preview
 preview()
 if (saleAddress) {
+  $('lookup').hidden = false
+  $('lookup').onsubmit = event=>{
+    event.preventDefault()
+    showReceipt($('hash').value.trim())
+  }
+  $('print').onclick = ()=>window.print()
   $('mode').hidden = true
   $('quote').hidden = false
   $('links').hidden = false
@@ -114,7 +183,7 @@ if (saleAddress) {
   run(refresh)
 } else {
   $('action').onclick = ()=>{
-    $('estimate').textContent = `${$('amount').value} USDC = ${$('receive').value} GOKE`
+    $('estimate').textContent = `${$('amount').value} USDC + ${$('fee').textContent} fee = ${$('total').textContent} before gas for ${$('receive').value} GOKE.`
     document.querySelector('dialog').showModal()
   }
 }

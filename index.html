@@ -10,7 +10,7 @@
   <section class="hero">
     <img src="./orbit.svg" alt="" width="560" height="252">
     <h1>GOKE presale</h1>
-    <p>Three batches. One price of <b>0.001 USDC</b> per GOKE.</p>
+    <p>All three batches: <b>0.001 USDC</b> per GOKE + 3% fee.</p>
   </section>
   <section class="details">
     <h2>Batch schedule</h2>
@@ -18,20 +18,33 @@
     <div class="row"><b>Batch 2</b><output id="batch1">Dates pending</output></div>
     <div class="row"><b>Batch 3</b><output id="batch2">Dates pending</output></div>
     <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
+    <details id="rules"><summary>Presale rules and risks</summary>
+      <p>The treasury must approve each wallet after eligibility review. Approval can expire or be revoked. Eligibility depends on local law.</p>
+      <p>Each wallet may buy up to 1% of each batch, across all purchases. Orders fill in blockchain order. Approval does not reserve tokens. Unfilled allocations go to the treasury after the sale.</p>
+      <p>The treasury receives the subtotal and a 3% fee rounded up to the smallest USDC unit. Network fees are separate. GOKE is delivered immediately. The contract has no refund function. Statutory rights may still apply.</p>
+      <p>Transactions and wallet addresses are public. Liquidity and resale are not guaranteed. You could lose the entire purchase amount.</p>
+    </details>
+    <details id="receipts"><summary>Find a purchase receipt</summary>
+      <p id="lookupHint">Receipts are available after a confirmed purchase. Estimates and approvals do not generate receipts.</p>
+      <form id="lookup" hidden><label>Purchase transaction hash<input id="hash" required placeholder="0x…"></label><button>Find receipt</button></form>
+      <p id="lookupStatus" role="status"></p>
+    </details>
   </section>
   <article>
     <div class="top"><h2 id="title">Presale calculator</h2><small id="mode">Preview</small></div>
     <p id="hint">Enter a USDC amount to estimate your GOKE.</p>
-    <label><small>You pay</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b class="usdc">USDC</b></span></label>
+    <label><small>Purchase subtotal</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b class="usdc">USDC</b></span></label>
     <div id="presets" aria-label="USDC presets"><button>10</button><button>50</button><button>100</button><button>500</button></div>
     <label><small>You receive</small><span><input id="receive" readonly><b class="goke">GOKE</b></span></label>
-    <div class="info">Exchange rate <b>1 USDC = 1,000 GOKE</b></div>
-    <p id="quote" hidden>Payments go to the treasury and are final. Your wallet receives GOKE when the purchase confirms.</p>
+    <div class="info">Presale fee (3%) <b id="fee">—</b></div>
+    <div class="info">Total before gas <b id="total" aria-live="polite">—</b></div>
+    <p id="quote" hidden></p>
     <button id="action" disabled>Presale not open</button>
     <p id="status" role="status">The presale isn’t open yet. No wallet required.</p>
     <a hidden id="tx">View transaction ↗</a>
   </article>
 </main>
+<section id="receipt" hidden tabindex="-1"><h2>GOKE presale receipt</h2><p>BNB Smart Chain · Confirmed transaction</p><div id="record"></div><a id="verify">Verify on BscScan ↗</a> <button id="print">Print / Save PDF</button></section>
 <dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>This preview is free. No tokens or funds will be transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
 <footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span></footer>
 <script type="module" src="sale.mjs"></script>
