@@ -78,7 +78,7 @@ async function signIn(password) {
   token = session.token
   sessionStorage.setItem(TOKEN_KEY, token)
   await load()
-  if (token) setNotice('Signed in as operator.', 'ok')
+  if (token) setNotice('Signed in.', 'ok')
 }
 
 async function exportCsv() {
@@ -101,7 +101,7 @@ async function exportCsv() {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-  setNotice('Payout CSV exported. It contains points, estimated GOKE and verification flags only.', 'ok')
+  setNotice('CSV exported.', 'ok')
 }
 
 function renderOverview() {
@@ -114,13 +114,12 @@ function renderOverview() {
 function renderCampaigns() {
   const card = $('campaignCard')
   card.replaceChildren()
-  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Campaign links' }), el('span', { class: 'badge neutral', text: 'Official accounts only' })))
-  card.append(el('p', { class: 'small muted', text: 'These links are shown on the task page. Leave a field blank and save to disable that campaign group. Do not enter placeholder or unowned accounts.' }))
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Campaign links' }), el('span', { class: 'badge neutral', text: 'Official only' })))
   const campaigns = data.campaigns
   const inputs = {
-    xProfile: el('input', { type: 'url', placeholder: 'https://x.com/GokeToken', value: campaigns.xProfile || '', autocomplete: 'off', spellcheck: 'false' }),
-    xPost: el('input', { type: 'url', placeholder: 'https://x.com/GokeToken/status/…', value: campaigns.xPost || '', autocomplete: 'off', spellcheck: 'false' }),
-    telegram: el('input', { type: 'url', placeholder: 'https://t.me/GokeCommunity', value: campaigns.telegram || '', autocomplete: 'off', spellcheck: 'false' }),
+    xProfile: el('input', { type: 'url', placeholder: 'https://x.com/…', value: campaigns.xProfile || '', autocomplete: 'off', spellcheck: 'false' }),
+    xPost: el('input', { type: 'url', placeholder: 'https://x.com/…/status/…', value: campaigns.xPost || '', autocomplete: 'off', spellcheck: 'false' }),
+    telegram: el('input', { type: 'url', placeholder: 'https://t.me/…', value: campaigns.telegram || '', autocomplete: 'off', spellcheck: 'false' }),
     hashtag: el('input', { type: 'text', placeholder: 'Goke', value: campaigns.hashtag || '', maxlength: 31, autocomplete: 'off', spellcheck: 'false' })
   }
   const form = el('form', {
@@ -131,15 +130,15 @@ function renderCampaigns() {
         for (const [key, input] of Object.entries(inputs)) body[key] = input.value.trim()
         await api('/api/admin/campaigns', { method: 'PATCH', body })
         await load()
-        setNotice('Campaign links saved.', 'ok')
+        setNotice('Links saved.', 'ok')
       })
     }
   })
-  form.append(field('Official X profile URL', inputs.xProfile))
-  form.append(field('Latest X post URL (like, repost and comment target)', inputs.xPost))
-  form.append(field('Official Telegram group URL', inputs.telegram))
-  form.append(field('Campaign hashtag for published X posts (without #)', inputs.hashtag))
-  form.append(el('button', { class: 'btn gold block', type: 'submit', text: 'Save campaign links' }))
+  form.append(field('X profile URL', inputs.xProfile))
+  form.append(field('Latest X post URL', inputs.xPost))
+  form.append(field('Telegram group URL', inputs.telegram))
+  form.append(field('Hashtag (no #)', inputs.hashtag))
+  form.append(el('button', { class: 'btn gold block', type: 'submit', text: 'Save links' }))
   card.append(form)
 }
 
@@ -147,8 +146,7 @@ function renderRate() {
   const card = $('rateCard')
   card.replaceChildren()
   const rate = BigInt(data.rateWeiPer1000)
-  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Reward conversion' }), el('span', { class: `badge ${rate === 0n ? 'neutral' : 'ok'}`, text: rate === 0n ? 'Not set (0)' : `${formatEther(rate)} GOKE / 1,000` })))
-  card.append(el('p', { class: 'small muted', text: 'Default is 0 GOKE per 1,000 points. This only updates displayed estimates and the payout CSV. No tokens are transferred automatically.' }))
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Reward rate' }), el('span', { class: `badge ${rate === 0n ? 'neutral' : 'ok'}`, text: rate === 0n ? 'Not set (0)' : `${formatEther(rate)} GOKE / 1,000` })))
   const input = el('input', { inputmode: 'decimal', placeholder: '0', value: rate === 0n ? '0' : formatEther(rate), autocomplete: 'off' })
   const form = el('form', {
     onsubmit: event => {
@@ -156,17 +154,16 @@ function renderRate() {
       run(async () => {
         await api('/api/admin/rate', { method: 'PATCH', body: { rate: input.value.trim() } })
         await load()
-        setNotice('Reward conversion updated. No tokens were transferred.', 'ok')
+        setNotice('Rate saved. No tokens sent.', 'ok')
       })
     }
   })
   form.append(field('GOKE per 1,000 points', input))
-  form.append(el('button', { class: 'btn gold block', type: 'submit', text: 'Save conversion' }))
+  form.append(el('button', { class: 'btn gold block', type: 'submit', text: 'Save rate' }))
   card.append(form)
-  card.append(el('p', { class: 'small muted', text: 'Example: at 2 GOKE per 1,000 points, a wallet with 250 points shows 0.5 GOKE as its estimated reward. Floor rounding is applied.' }))
   const points = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.points), 0n)
   const goke = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.gokeWei), 0n)
-  card.append(el('div', { class: 'notice' }, `Tracked total: ${points.toLocaleString('en-US')} points → ${formatEther(goke)} GOKE at the current rate.`))
+  card.append(el('div', { class: 'notice' }, `Total: ${points.toLocaleString('en-US')} pts → ${formatEther(goke)} GOKE.`))
 }
 
 function evidenceBlock(label, content) {
@@ -182,10 +179,9 @@ function renderReview() {
   const pending = data.tasks.filter(task => task.status === 'pending')
   card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Pending review' }), el('span', { class: `badge ${pending.length ? 'warn' : 'ok'}`, text: `${pending.length} waiting` })))
   if (!pending.length) {
-    card.append(el('p', { class: 'small muted', text: 'No social submissions are waiting for review.' }))
+    card.append(el('p', { class: 'small muted', text: 'No pending submissions.' }))
     return
   }
-  card.append(el('p', { class: 'small muted', text: 'Check the account and evidence before approving. Approval credits points immediately; rejection requires a reason. This is manual review, not automated X or Telegram verification.' }))
   const titles = new Map(data.catalog.map(task => [task.id, task]))
   const wallets = new Map(data.wallets.map(wallet => [wallet.wallet, wallet]))
   for (const task of pending) {
@@ -215,7 +211,7 @@ function renderReview() {
       item.append(evidenceBlock(task.platform === 'x' ? 'X post link' : 'Telegram link', link))
     }
     if (task.evidence_text) item.append(evidenceBlock('Submitted text', task.evidence_text))
-    const reason = el('input', { placeholder: 'Reason required to reject', maxlength: 200, autocomplete: 'off' })
+    const reason = el('input', { placeholder: 'Reason needed to reject', maxlength: 200, autocomplete: 'off' })
     const actions = el('div', { class: 'actions form-message' },
       el('button', {
         class: 'btn small ok', type: 'button', text: 'Approve & credit',
@@ -240,7 +236,7 @@ function renderReview() {
         }
       })
     )
-    item.append(field('Review reason (required to reject)', reason))
+    item.append(field('Reject reason', reason))
     item.append(actions)
     card.append(item)
   }
@@ -250,9 +246,8 @@ function renderWallets() {
   const card = $('walletListCard')
   card.replaceChildren()
   card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Wallets' }), el('span', { class: 'badge neutral', text: `${data.wallets.length} tracked` })))
-  card.append(el('p', { class: 'small muted', text: 'Freezing blocks check-in, task submissions and approval credits for a wallet. Shared-network flags appear after more than five wallets use the same network within 24 hours and are risk signals, not proof of abuse.' }))
   if (!data.wallets.length) {
-    card.append(el('p', { class: 'small muted', text: 'No wallets have signed in yet.' }))
+    card.append(el('p', { class: 'small muted', text: 'No wallets yet.' }))
     return
   }
   const rows = data.wallets.map(wallet => {
@@ -293,7 +288,7 @@ function renderHistory() {
   box.replaceChildren()
   const reviewed = data.tasks.filter(task => task.status !== 'pending').slice(0, 50)
   if (!reviewed.length) {
-    box.append(el('p', { class: 'small muted', text: 'No submissions have been reviewed yet.' }))
+    box.append(el('p', { class: 'small muted', text: 'No reviewed submissions yet.' }))
     return
   }
   const titles = new Map(data.catalog.map(task => [task.id, task.title]))
