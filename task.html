@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goke Token · Tasks</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="icon" href="./mark.svg">
+<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./task.html" aria-current="page">Tasks</a><a href="./lock.html">Lock</a></nav><aside>BNB Smart Chain</aside></header>
+<main class="wide">
+  <section class="page-head">
+    <p class="eyebrow">Community rewards</p>
+    <h1>GOKE tasks</h1>
+    <p>Earn points with daily check-in and social tasks. <b>Only wallets with a confirmed GOKE presale purchase can participate.</b></p>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <div class="task-grid">
+    <div class="column">
+      <section class="card" id="eligibilityCard" aria-label="Buyer eligibility"></section>
+      <section class="card" id="dailyCard" aria-label="Daily check-in"></section>
+      <section class="card" id="socialCard">
+        <div class="card-head"><h2>Social tasks</h2><span class="badge" id="socialReward">+50 pts each</span></div>
+        <p class="small muted">Each submission is reviewed by an admin before points are credited. Submit only accounts and links you control.</p>
+        <div id="taskList"></div>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card sticky" id="walletCard" aria-label="Wallet summary"></section>
+    </div>
+  </div>
+  <p class="small muted section-gap">Rewards are campaign points, not tokens or money. Conversion stays at 0 GOKE per 1,000 points until an admin sets a rate. Payouts are prepared manually from an admin CSV export and are never sent automatically. Anti-fraud checks are risk signals, not proof of abuse. <a href="./admin.html">Task admin</a></p>
+</main>
+<footer><span>Daily check-in <b>10 points</b></span><span>Seven-day streak <b>+100 points</b></span><span>Social task <b>50 points</b></span><span>Task admin <a href="./admin.html">Open</a></span></footer>
+<script type="module" src="task.mjs"></script>
+</html>

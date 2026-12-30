@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goke Token · Task admin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="icon" href="./mark.svg">
+<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./task.html">Tasks</a><a href="./lock.html">Lock</a></nav><aside>BNB Smart Chain</aside></header>
+<main class="wide">
+  <section class="page-head">
+    <p class="eyebrow">Campaign operations</p>
+    <h1>Task admin</h1>
+    <p>Set campaign links, review social submissions, adjust the points-to-GOKE conversion, freeze wallets when needed, and export payout data. Admin access requires the <code>ADMIN_PASSWORD</code> configured on the server.</p>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <section class="card" id="loginPanel" hidden>
+    <h2>Admin sign in</h2>
+    <p class="small muted">Enter the <code>ADMIN_PASSWORD</code> from your local environment. The session stays in this browser tab and expires after 8 hours.</p>
+    <form id="loginForm">
+      <div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required minlength="12" placeholder="At least 12 characters"></div>
+      <button class="btn gold block" type="submit">Sign in</button>
+    </form>
+  </section>
+  <div id="adminPanel" hidden>
+    <section class="card">
+      <div class="toolbar">
+        <div><h2>Overview</h2><p class="small muted" id="overviewLine">—</p></div>
+        <div class="actions"><button id="export" class="btn gold" type="button">Export payout CSV</button><button id="logout" class="btn" type="button">Sign out</button></div>
+      </div>
+    </section>
+    <div class="admin-grid">
+      <section class="card" id="campaignCard" aria-label="Campaign links"></section>
+      <section class="card" id="rateCard" aria-label="Reward conversion"></section>
+    </div>
+    <section class="card section-gap" id="reviewCard" aria-label="Pending submissions"></section>
+    <section class="card section-gap" id="walletListCard" aria-label="Wallets"></section>
+    <details class="block section-gap" id="historyBox"><summary>Reviewed submissions</summary><div id="historyList"></div></details>
+  </div>
+</main>
+<footer><span>Payouts <b>Manual CSV export only</b></span><span>Conversion default <b>0 GOKE / 1,000 points</b></span><span>Task page <a href="./task.html">Open</a></span></footer>
+<script type="module" src="admin.mjs"></script>
+</html>

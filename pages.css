@@ -1,0 +1,91 @@
+/* Shared components for task, admin, lock and swap interfaces. */
+main.wide{display:block;padding:clamp(28px,5vh,56px) 0}
+.page-head{max-width:760px;margin-bottom:26px}
+.page-head p{max-width:68ch;margin-top:8px}
+.eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.page-head h1{font-size:clamp(34px,4vw,52px);margin:0 0 10px}
+.card{min-width:0;background:linear-gradient(140deg,#2c253b,var(--panel) 60%);padding:clamp(18px,2.4vw,28px);border-radius:22px;border:1px solid #ffffff24;box-shadow:0 20px 50px #07040f35}
+.card h2{font-size:20px;letter-spacing:-.03em}
+.card h3{font-size:16px;letter-spacing:-.02em;margin:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.card-head h2{margin:0}
+.column{display:grid;gap:22px;min-width:0}
+.task-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.7fr);gap:22px;align-items:start}
+.sticky{position:sticky;top:18px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.section-gap{margin-top:22px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;background:#3a3148;color:var(--muted);white-space:nowrap}
+.badge.ok{background:#1f4034;color:#9ff0c9}
+.badge.warn{background:#4a3320;color:#ffce81}
+.badge.bad{background:#4a252c;color:#ffb3bd}
+.badge.neutral{background:#34304a;color:#cbc4e8}
+.notice{margin-top:14px;padding:12px 14px;border-radius:14px;background:#171320;border:1px solid var(--line);font-size:14px}
+.notice.warn{border-color:#ffce8155;background:#2a2118;color:#ffe0b3}
+.notice.bad{border-color:#ff7a8a55;background:#2c1a20;color:#ffc2c9}
+.notice.ok{border-color:#6fe0a955;background:#152a23;color:#b7f2d4}
+#notice{margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:800;background:#393047;color:#faf6ff;text-align:center;text-decoration:none}
+.btn.gold{background:linear-gradient(105deg,#ffe3a4,#ffc46b);color:#311d11}
+.btn.small{min-height:36px;padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.block{display:flex;width:100%;margin-top:14px;min-height:50px}
+.btn.ok{background:#1f4034;color:#9ff0c9}
+.btn.danger{background:#4a252c;color:#ffc2c9}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:block;margin-top:12px}
+.field>label{display:block;padding:0;border:0;background:none;border-radius:0;margin:0 0 5px;font-size:12px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{display:block;width:100%;font-family:inherit;font-size:15px;font-weight:600;letter-spacing:normal;line-height:1.4;background:#171320;border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:44px;color:#faf6ff}
+.field textarea{min-height:84px;resize:vertical}
+.field select option{background:#171320;color:#faf6ff}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.inline{display:flex;gap:8px;align-items:stretch}
+.inline .field{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.addr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#e8dcf8;overflow-wrap:anywhere}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:14px}
+.stat{background:#171320;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
+.task-item{border:1px solid var(--line);border-radius:16px;padding:16px;background:#171320;margin-top:12px}
+.task-item.done{border-color:#6fe0a955}
+.task-item.rejected{border-color:#ff7a8a55}
+.task-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.task-item p{font-size:13px;margin-top:6px}
+.task-item .field{margin-top:10px}
+.task-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.task-status p{margin:0}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.review-item{border:1px solid var(--line);border-radius:16px;padding:16px;background:#171320;margin-top:12px;min-width:0}
+.review-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.evidence{margin-top:10px;padding:10px 12px;border-radius:12px;background:#110e1b;border:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.evidence b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px}
+.table-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+th{border-top:0;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:#171320;white-space:nowrap}
+td{white-space:nowrap}
+td.wrap{white-space:normal;min-width:170px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+details.block{border-top:0;margin-top:14px;background:#171320;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+details.block summary{padding:12px 0}
+details.block p{font-size:13px}
+.tab-panel{margin-top:0}
+.lock-facts{margin-top:10px}
+.form-message{margin-top:12px}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.footnote{margin-top:14px;font-size:13px}
+label span select{flex:1;min-width:0}
+@media(max-width:820px){
+  .task-grid,.admin-grid{grid-template-columns:1fr}
+  .sticky{position:static}
+}
+@media(max-width:560px){
+  .form-grid{grid-template-columns:1fr}
+  .card{padding:16px;border-radius:18px}
+  .page-head h1{font-size:32px}
+  .inline{flex-direction:column}
+  .btn{padding:10px 12px}
+}

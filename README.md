@@ -1,10 +1,38 @@
 # Goke Token — BNB Smart Chain
 
-`contracts/Goke.sol` contains a fixed-supply OpenZeppelin ERC20 and a three-batch presale. The presale creates its own GOKE token. It has no connection to PAXI.
+`contracts/Goke.sol` contains a fixed-supply OpenZeppelin ERC20, a three-batch presale and an independent LP-token lock contract. The presale creates its own GOKE token. It has no connection to PAXI.
 
 ## Local preview
 
-With Node 22.12+ on Linux, run `npm ci`, `npm test`, `npm run dev`. `node compile.mjs` writes ABI and bytecode to `contracts.json`. `npm run build` produces the static site in `dist/`. The tests use local Anvil with a stand-in for BSC USDC. Without a configured sale, the site previews amounts and disables transactions.
+With Node 22.12+ on Linux, run `npm ci`, `npm test`, `npm run dev`. `node compile.mjs` writes ABI and bytecode to `contracts.json`. `npm run build` produces the static site in `dist/`, and `npm start` serves the built site plus the rewards API. The tests use local Anvil with a stand-in for BSC USDC. Without a configured sale, the site previews amounts and disables transactions.
+
+The pages are:
+
+- `/` — presale calculator, purchase flow and printable receipts.
+- `/liquidity.html` — add/remove PancakeSwap V2 liquidity and swap GOKE via the pool (buy or sell).
+- `/task.html` — daily check-in, streak bonus and social tasks for verified presale buyers.
+- `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
+- `/admin.html` — campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export.
+
+## Environment and startup
+
+Create an ignored `.env.local` for local settings (never commit secrets):
+
+```dotenv
+# Public contract addresses (build-time variables, rebuild after changing)
+VITE_GOKE_PRESALE=0x...
+VITE_GOKE_LOCK=0x...
+
+# Server-side verification and admin access
+# GOKE_PRESALE defaults to VITE_GOKE_PRESALE; override here if needed.
+ADMIN_PASSWORD=at-least-12-characters-long
+# Optional: REWARD_SECRET, REWARD_DATA_DIR, BSC_RPC, TRUST_PROXY=1, PORT, HOST
+```
+
+- `npm run dev` starts Vite and embeds the rewards API middleware. `npm run build && npm start` runs the production server (`server/start.mjs`).
+- Admin access stays disabled until `ADMIN_PASSWORD` has at least 12 characters. There is no default password.
+- `REWARD_DATA_DIR` defaults to `data/` (ignored by git). The local SQLite database and a generated `.session-secret` live there.
+- Buyer verification needs a configured presale address. The API reads confirmed `Purchased` events from the presale contract over BSC RPC and matches the signed-in wallet. Without a configured sale address, `/api/buyer/verify` returns `503` and tasks remain locked.
 
 ## Deployment parameters
 
@@ -14,10 +42,41 @@ Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these
 - `boundaries`: four increasing UTC Unix timestamps (seconds): three batch starts and the exclusive end of batch 3. The first must be in the future.
 - `allocations`: three positive whole GOKE amounts totaling at most 1 billion. No carryover. After batch 3 anyone may call `releaseUnsold()` to send leftovers to the treasury.
 
-Verify both contracts and the treasury before setting `VITE_GOKE_PRESALE` in `.env.local` to the public presale address and rebuilding. The liquidity page resolves GOKE from `token()` on this presale.
+Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
 
-## Terms
+Verify the contracts and treasury before setting `VITE_GOKE_PRESALE` and `VITE_GOKE_LOCK` in `.env.local` and rebuilding. The liquidity, lock and task pages resolve GOKE from `token()` on the presale.
+
+## Presale terms
 
 All three batches charge a 3% purchase fee on top of the subtotal, rounded up to the smallest [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d) unit. For 1,000 GOKE, approve 1.03 USDC and buy with a 1 USDC subtotal. The treasury receives the full 1.03 USDC. Gas is separate. The receipt can be printed or retrieved using the purchase transaction hash.
 
 Each wallet is limited to 1% of each batch. The treasury records off-chain eligibility decisions using `setEligibility(wallet, expiry)` with Unix seconds or zero to revoke. This does not screen buyers automatically or establish compliance in any country. The sale delivers GOKE immediately without automatic refunds, vesting or liquidity provision. The contracts have not been independently audited.
+
+## Task and reward rules
+
+- **Only verified buyers participate.** A wallet needs a confirmed `Purchased` event from the configured presale contract, matched to the signed-in wallet. Check-in and task endpoints reject all other wallets with HTTP 403, and the task UI locks those controls.
+- Wallet sign-in uses a free EIP-191 signature of a server nonce. The API issues an HMAC-signed Bearer token; there is no cookie, no private key and no gas cost.
+- Daily check-in: 10 points once per UTC day. Every seventh consecutive day adds a 100-point bonus (170 points total on day seven).
+- Social tasks: 50 points each. The catalog covers X follow, like, repost, comment and publish-a-post, plus Telegram join and share. Submissions stay pending until an admin approves them; approval credits points once.
+- Duplicate controls: one submission per task per wallet, one consistent handle per platform per wallet, handle and URL uniqueness across wallets, a short submission cooldown, manual review, admin wallet freeze, hashed-IP shared-network flags after more than five wallets in 24 hours. These flags are risk signals, not proof of abuse.
+- Campaign links (official X profile, latest X post, Telegram group and optional hashtag) are configured in `/admin.html`. Do not use placeholder or unowned accounts. Social checks are manual review, not automated X/Telegram verification.
+- Points conversion defaults to **0 GOKE per 1,000 points**. The admin can change it later. Changing it only updates displayed estimates and the CSV payout file; the app never transfers tokens automatically.
+
+## Payout workflow
+
+1. Admin reviews pending social submissions and approves or rejects with a reason.
+2. Set the conversion rate in `/admin.html` (0 keeps all payouts at 0).
+3. Use **Export payout CSV** for the latest wallet points, estimated GOKE reward, buyer verification status, risk flags and frozen status. The CSV protects against spreadsheet formula injection.
+4. Freeze wallets with suspected abuse before exporting; review risk flags manually. There is no automatic proof-of-abuse decision.
+5. Pay out manually outside the app after your own compliance and tax review.
+
+## Liquidity and lock usage
+
+- Add liquidity on `/liquidity.html` (first deposit sets the pool price; keep the $0.001-per-GOKE target in mind) or swap GOKE directly through the pool with 0.5% slippage.
+- Lock LP tokens on `/lock.html`: choose the pair, enter an LP amount, pick a term (90 days, 180 days, 1 year or permanent), approve the lock contract, then confirm the lock.
+- Save the lock ID. The Withdraw tab shows the owner, amount and unlock date, and enables withdrawal only for the owner after unlock. Permanent locks can never be withdrawn.
+- LP locking does not protect against impermanent loss, price changes or underlying pool issues.
+
+## Tests
+
+`npm test` runs the presale, quote, LP lock, rewards and HTTP API suites. The lock test deploys the compiled contracts to local Anvil and verifies minimum-term enforcement, owner-only withdrawal and redemption after unlock. `node --test test/rewards.test.mjs test/api.test.mjs` is a faster subset that uses the experimental `node:sqlite` module.

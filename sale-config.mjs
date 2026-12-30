@@ -1,4 +1,5 @@
 export const saleAddress = import.meta.env?.VITE_GOKE_PRESALE
+export const lockAddress = import.meta.env?.VITE_GOKE_LOCK
 export const saleAbi = [
   'event Purchased(address indexed buyer,uint256 indexed batch,uint256 paid,uint256 fee,uint256 received)',
   'function eligibleUntil(address) view returns(uint256)',

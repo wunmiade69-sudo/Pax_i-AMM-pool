@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goke Token · Liquidity lock</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="icon" href="./mark.svg">
+<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./task.html">Tasks</a><a href="./lock.html" aria-current="page">Lock</a></nav><aside>BNB Smart Chain</aside></header>
+<main>
+  <section class="hero">
+    <img src="./orbit.svg" alt="" width="560" height="252">
+    <h1>Liquidity lock</h1>
+    <p>Lock GOKE pool LP tokens until a fixed date or <b>permanently</b>. No early withdrawal.</p>
+  </section>
+  <section class="details">
+    <h2>Lock rules</h2>
+    <div class="row"><b>Minimum term</b><output>30 days</output></div>
+    <div class="row"><b>Early withdrawal</b><output>Not available</output></div>
+    <div class="row"><b>Withdrawals</b><output>Owner only, after unlock</output></div>
+    <div class="row"><b>Lock contract</b><output id="lockAddress">Not configured</output></div>
+    <div class="row" id="lockLinks" hidden><a id="lockLink" target="_blank" rel="noopener noreferrer">Lock contract on BscScan ↗</a></div>
+    <details><summary>How locking works</summary>
+      <p>Locking transfers LP tokens to the lock contract. The unlock timestamp is fixed when the lock is created and cannot be changed by the owner or an admin. There is no admin early-withdraw function.</p>
+      <p>After the unlock time, only the wallet that created the lock can withdraw the LP tokens. A permanent lock sets the unlock time to the maximum value, so withdrawal is impossible.</p>
+      <p>This contract locks LP tokens only. It does not protect against impermanent loss, price changes, or issues in the underlying pool. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
+    </details>
+  </section>
+  <article>
+    <nav><button id="createTab" type="button" aria-pressed="true">Lock LP</button><button id="withdrawTab" type="button" aria-pressed="false">Withdraw</button></nav>
+    <div id="createPanel">
+      <h2>Lock GOKE / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option><option>CAKE</option><option>ETH</option><option>BTCB</option></select></h2>
+      <p id="hint" class="small muted">PancakeSwap V2 LP tokens · BSC mainnet</p>
+      <small id="wallet">Not connected</small>
+      <label><small id="balance">LP tokens to lock</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b>LP</b></span></label>
+      <label><small>Lock term</small><span><select id="term" class="term-select" aria-label="Lock term"><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option><option value="permanent">Permanent</option></select></span></label>
+      <p id="unlockPreview" class="small muted"></p>
+      <p id="pairLine" class="small muted">LP token: <span id="pairText">—</span> <a id="pairLink" hidden target="_blank" rel="noopener noreferrer">View pair ↗</a></p>
+      <p id="quote" class="small muted"></p>
+      <button id="action" type="button" disabled>Checking configuration…</button>
+    </div>
+    <div id="withdrawPanel" hidden>
+      <h2>Withdraw a lock</h2>
+      <p class="small muted">Look up a lock ID to check its owner and unlock time. Only the lock owner can withdraw after the unlock date.</p>
+      <div class="field">
+        <label for="lockId">Lock ID</label>
+        <div class="inline"><input id="lockId" inputmode="numeric" placeholder="1" autocomplete="off"><button id="lookup" class="btn" type="button">Look up</button></div>
+      </div>
+      <div id="lockResult" class="lock-facts"></div>
+    </div>
+    <p id="status" role="status"></p><a id="tx" hidden target="_blank" rel="noopener noreferrer">View transaction ↗</a>
+  </article>
+</main>
+<footer><span>LP lock <b>GokeLiquidityLock</b></span><span>Minimum term <b>30 days</b></span><span>Admin early withdraw <b>None</b></span><span>Tasks <a href="./task.html">Open</a></span></footer>
+<script type="module" src="lock.mjs"></script>
+</html>

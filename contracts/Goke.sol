@@ -5,6 +5,48 @@ import {ERC20, IERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+contract GokeLiquidityLock is ReentrancyGuard {
+    using SafeERC20 for IERC20;
+
+    uint256 public constant MIN_LOCK = 30 days;
+    uint256 public nextId = 1;
+
+    struct Lock {
+        address pair;
+        address owner;
+        uint128 amount;
+        uint64 unlockAt;
+    }
+
+    mapping(uint256 => Lock) private locks;
+    event Locked(uint256 indexed id, address indexed pair, address indexed owner, uint256 amount, uint64 unlockAt);
+    event Withdrawn(uint256 indexed id);
+
+    /// @notice Deposit LP tokens. The owner cannot change the unlock time or withdraw early.
+    /// @param unlockAt Unix seconds. Use type(uint64).max for a permanent lock.
+    function lock(address pair, uint256 amount, uint64 unlockAt) external nonReentrant returns (uint256 id) {
+        require(pair.code.length > 0 && amount > 0 && amount <= type(uint128).max, "Invalid lock");
+        require(unlockAt >= block.timestamp + MIN_LOCK, "Minimum lock is 30 days");
+        IERC20(pair).safeTransferFrom(msg.sender, address(this), amount);
+        id = nextId++;
+        locks[id] = Lock(pair, msg.sender, uint128(amount), unlockAt);
+        emit Locked(id, pair, msg.sender, amount, unlockAt);
+    }
+
+    function getLock(uint256 id) external view returns (Lock memory) {
+        return locks[id];
+    }
+
+    function withdraw(uint256 id) external nonReentrant {
+        Lock memory record = locks[id];
+        require(record.owner == msg.sender, "Not lock owner");
+        require(record.unlockAt != 0 && block.timestamp >= record.unlockAt, "Lock active");
+        delete locks[id];
+        IERC20(record.pair).safeTransfer(record.owner, record.amount);
+        emit Withdrawn(id);
+    }
+}
+
 contract GokeToken is ERC20 {
     constructor() ERC20("Goke Token", "GOKE") {
         _mint(msg.sender, 1_000_000_000 ether);

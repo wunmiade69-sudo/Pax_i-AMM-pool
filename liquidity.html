@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke Token · BNB Smart Chain</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
 <link rel="icon" href="./mark.svg">
-<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html" aria-current="page">Liquidity</a></nav><aside>BNB Smart Chain</aside></header>
+<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html" aria-current="page">Liquidity</a><a href="./task.html">Tasks</a><a href="./lock.html">Lock</a></nav><aside>BNB Smart Chain</aside></header>
 <main>
   <section class="hero">
     <img src="./orbit.svg" alt="" width="560" height="252">
@@ -20,17 +21,19 @@
     <div class="row"><a id="pair">Pool on BscScan ↗</a><button id="refresh">Refresh</button></div>
   </section>
   <article>
-    <nav><button id="add" aria-pressed="true">Add</button><button id="remove" aria-pressed="false">Remove</button></nav>
+    <nav id="modeTabs"><button id="add" aria-pressed="true">Add</button><button id="remove" aria-pressed="false">Remove</button><button id="swap" aria-pressed="false">Swap</button></nav>
+    <nav id="swapDir" hidden><button id="buy" aria-pressed="true">Buy GOKE</button><button id="sell" aria-pressed="false">Sell GOKE</button></nav>
     <h2>GOKE / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option><option>CAKE</option><option>ETH</option><option>BTCB</option></select></h2>
     <p id="hint">PancakeSwap V2 · BSC mainnet</p>
     <small id="wallet"></small>
     <label id="conversion" hidden><small id="usdLabel"></small><span><input id="usd" inputmode="decimal" placeholder="0.0"><b>USD</b></span></label>
     <label><small id="balance">Deposit</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b id="unit">BNB</b></span></label>
-    <label><small id="other">Matching deposit</small><span><input id="match" readonly placeholder="0.0"><b class="goke">GOKE</b></span></label>
+    <label><small id="other">Matching deposit</small><span><input id="match" readonly placeholder="0.0"><b id="outUnit" class="goke">GOKE</b></span></label>
     <p id="quote"></p>
     <p>Check the price before signing. Slippage limit: 0.5%.</p>
     <button id="action" disabled>Awaiting deployment</button>
     <p id="status" role="status"></p><a id="tx" hidden>View transaction ↗</a>
+    <p class="footnote small muted">LP tokens can be locked on the <a href="./lock.html">Liquidity lock</a> page. Swaps route through PancakeSwap V2.</p>
   </article>
 </main>
 <script type="module" src="app.mjs"></script>
