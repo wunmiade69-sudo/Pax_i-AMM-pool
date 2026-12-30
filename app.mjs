@@ -28,9 +28,6 @@ const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwo
 const $ = id => document.getElementById(id)
 const text = (id,value) => $(id).textContent = value
 let signer, pool, wallet, removing = false, order
-for (let i=0; i<32; i++) {
-  $('waves').insertAdjacentHTML('beforeend',`<path d="M0 ${42+i*2} C155 ${-90+i*8} 260 ${270-i*8} 440 ${44+i*2}" stroke="hsl(${169+i*2} 95% 72%)" fill="none"/>`)
-}
 
 async function refresh() {
   pool = wallet = undefined
@@ -77,7 +74,8 @@ function preview() {
   text('unit',removing ? 'LP' : symbol)
   text('quote','')
   text('action',!signer ? 'Connect wallet' : !wallet ? 'Refresh balances' : removing ? 'Remove liquidity' : first ? 'Create pool & add liquidity' : 'Add liquidity')
-  $('action').disabled = !!wallet
+  $('action').disabled = !saleAddress || !!wallet
+  if (!saleAddress) text('action','Awaiting deployment')
   text('balance',wallet ? `Available: ${fmt(removing ? wallet.shares : wallet.balance)}` : removing ? 'Redeem' : 'Deposit')
   text('other',removing ? 'Estimated withdrawal' : wallet ? `Available: ${fmt(wallet.tokens)} GOKE` : 'Matching deposit')
   if (first) text('quote',stable ? `1 ${symbol} = 1,000 GOKE, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per GOKE.')
@@ -159,7 +157,24 @@ async function run(task) {
 async function initialize() {
   document.querySelectorAll('button,input,select').forEach(el=>el.disabled = true)
   $('pair').hidden = true
-  if (!saleAddress) return text('status','GOKE is not deployed. Liquidity is unavailable.')
+  if (!saleAddress) {
+    $('refresh').parentElement.hidden = true
+    $('remove').disabled = true
+    for (const id of ['symbol','usd','amount','match']) $(id).disabled = false
+    $('symbol').onchange = ()=>{
+      symbol = $('symbol').value
+      $('usd').value = ''
+      text('heading',`GOKE / ${symbol}`)
+      text('asset',symbol)
+      preview()
+    }
+    pool = {base:0n,paxi:0n,supply:0n}
+    text('hint','Initial liquidity calculator · Preview')
+    text('rate','Target starting price: $0.001 per GOKE')
+    $('amount').value = '10'
+    preview()
+    return text('status','GOKE is not deployed. This is a free estimate.')
+  }
   token = await new Contract(saleAddress,saleAbi,rpc).token()
   $('token').href = `https://bscscan.com/token/${token}`
   await run(refresh)

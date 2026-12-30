@@ -4,29 +4,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke Token · Presale</title>
 <link rel="stylesheet" href="style.css">
-<header><strong><span>≈</span> Goke Token</strong><aside><a href="./liquidity.html">Liquidity pools</a></aside></header>
+<link rel="icon" href="./mark.svg">
+<header><strong>Goke Token</strong><nav><a href="./" aria-current="page">Presale</a><a href="./liquidity.html">Liquidity</a></nav><aside>BNB Smart Chain</aside></header>
 <main>
-  <section>
+  <section class="hero">
+    <img src="./orbit.svg" alt="" width="560" height="252">
     <h1>GOKE presale</h1>
-    <p>1 GOKE = 0.001 USDC across all three batches</p>
-    <svg viewBox="0 0 440 110" aria-hidden="true"><g id="curves" fill="none"></g></svg>
+    <p>Three batches. One price of <b>0.001 USDC</b> per GOKE.</p>
+  </section>
+  <section class="details">
     <h2>Batch schedule</h2>
     <div class="row"><b>Batch 1</b><output id="batch0">Dates pending</output></div>
     <div class="row"><b>Batch 2</b><output id="batch1">Dates pending</output></div>
     <div class="row"><b>Batch 3</b><output id="batch2">Dates pending</output></div>
-    <div class="row">Fixed supply <output>1,000,000,000 GOKE</output></div>
     <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
   </section>
   <article>
-    <h2 id="title">Presale preview</h2>
-    <p id="hint">BNB Smart Chain · USDC</p>
-    <label><small>You pay</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b>USDC</b></span></label>
-    <label><small>You receive</small><span><input id="receive" readonly><b>GOKE</b></span></label>
-    <p id="quote">GOKE goes directly to your wallet when the purchase confirms. Payments go to the treasury and are final.</p>
+    <div class="top"><h2 id="title">Presale calculator</h2><small id="mode">Preview</small></div>
+    <p id="hint">Enter a USDC amount to estimate your GOKE.</p>
+    <label><small>You pay</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b class="usdc">USDC</b></span></label>
+    <div id="presets" aria-label="USDC presets"><button>10</button><button>50</button><button>100</button><button>500</button></div>
+    <label><small>You receive</small><span><input id="receive" readonly><b class="goke">GOKE</b></span></label>
+    <div class="info">Exchange rate <b>1 USDC = 1,000 GOKE</b></div>
+    <p id="quote" hidden>Payments go to the treasury and are final. Your wallet receives GOKE when the purchase confirms.</p>
     <button id="action" disabled>Presale not open</button>
-    <p id="status" role="status">Contracts are not deployed. You can preview amounts here.</p>
+    <p id="status" role="status">The presale isn’t open yet. No wallet required.</p>
     <a hidden id="tx">View transaction ↗</a>
   </article>
 </main>
+<dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>This preview is free. No tokens or funds will be transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
+<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span></footer>
 <script type="module" src="sale.mjs"></script>
 </html>

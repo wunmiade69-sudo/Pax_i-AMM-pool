@@ -6,17 +6,28 @@ const usdc = '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d'
 const paymentAbi = ['function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)']
 const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwork:true})
 let signer, batch, remaining, allowance, order
-for (let i=0;i<30;i++) $('curves').insertAdjacentHTML('beforeend',`<path stroke="hsl(${167+2*i} 95% 72%)" d="M0 ${25+i*2} Q73 ${-15+i*5} 146 55 T292 55 T438 55"/>`)
+const presets = document.querySelectorAll('#presets button')
+for (const button of presets) button.onclick = ()=>{
+  $('amount').value = button.textContent
+  preview()
+}
 
 function preview() {
   order = undefined
   $('action').disabled = true
   $('receive').value = ''
-  $('action').textContent = batch ? 'Enter an amount' : 'Presale not open'
+  for (const button of presets) button.setAttribute('aria-pressed',button.textContent === $('amount').value)
+  $('action').textContent = batch || !saleAddress ? 'Enter an amount' : 'Presale not open'
   try {
     const payment = parseEther($('amount').value)
     if (payment <= 0n) return
-    $('receive').value = formatEther(payment*1000n)
+    const [whole,fraction] = formatEther(payment*1000n).split('.')
+    $('receive').value = BigInt(whole).toLocaleString('en-US') + (fraction==='0' ? '' : `.${fraction}`)
+    if (!saleAddress) {
+      $('action').disabled = false
+      $('action').textContent = 'Review estimate'
+      return
+    }
     if (!batch) return
     if (payment*1000n > remaining) {
       $('action').textContent = 'Exceeds remaining allocation'
@@ -81,17 +92,29 @@ async function submit() {
 }
 
 async function run(task) {
+  for (const button of presets) button.disabled = true
   $('action').disabled = $('amount').disabled = $('refresh').disabled = true
   $('status').textContent = ''
   try { await task() }
   catch (e) { $('status').textContent = e.shortMessage || e.message || 'Please refresh.' }
-  finally { $('amount').disabled = $('refresh').disabled = false; preview() }
+  finally {
+    for (const button of presets) button.disabled = false
+    $('amount').disabled = $('refresh').disabled = false
+    preview()
+  }
 }
 $('amount').oninput = preview
 preview()
 if (saleAddress) {
+  $('mode').hidden = true
+  $('quote').hidden = false
   $('links').hidden = false
   $('refresh').onclick = ()=>run(refresh)
   $('action').onclick = ()=>run(submit)
   run(refresh)
+} else {
+  $('action').onclick = ()=>{
+    $('estimate').textContent = `${$('amount').value} USDC = ${$('receive').value} GOKE`
+    document.querySelector('dialog').showModal()
+  }
 }
