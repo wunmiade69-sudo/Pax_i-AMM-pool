@@ -108,8 +108,9 @@ export class Rewards {
       CREATE INDEX IF NOT EXISTS ip_lookup ON ip_events(ip_hash, at);
       CREATE INDEX IF NOT EXISTS task_status ON tasks(status, created_at);
     `)
-    this.setting('rate', '0')
-    this.setting('campaigns', JSON.stringify({ xProfile: '', xPost: '', telegram: '', hashtag: '' }))
+    const init = this.db.prepare('INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)')
+    init.run('rate', '0')
+    init.run('campaigns', JSON.stringify({ xProfile: '', xPost: '', telegram: '', hashtag: '' }))
   }
 
   setting(key, value) {

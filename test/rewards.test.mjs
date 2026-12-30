@@ -24,6 +24,15 @@ test.beforeEach(() => {
 })
 test.after(() => { store.close(); rmSync(dir, {recursive: true, force: true}) })
 
+test('saved campaign and rate survive server restart',()=>{
+  store.updateCampaigns({xProfile:'https://x.com/example'})
+  store.setRate('2')
+  store.close()
+  store=setup()
+  assert.equal(store.campaigns().xProfile,'https://x.com/example')
+  assert.equal(store.setting('rate'),'2000000000000000000')
+})
+
 test('wallet sign-in verifies control and sessions cannot be forged or replayed', () => {
   const request = store.nonce(wallet.address)
   const signature = wallet.signMessageSync(request.message)

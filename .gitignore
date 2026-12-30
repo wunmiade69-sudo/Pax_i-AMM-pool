@@ -3,3 +3,4 @@ dist/
 contracts.json
 .env.local
 data/
+.vercel/

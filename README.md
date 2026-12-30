@@ -34,6 +34,14 @@ ADMIN_PASSWORD=at-least-12-characters-long
 - `REWARD_DATA_DIR` defaults to `data/` (ignored by git). The local SQLite database and a generated `.session-secret` live there.
 - Buyer verification needs a configured presale address. The API reads confirmed `Purchased` events from the presale contract over BSC RPC and matches the signed-in wallet. Without a configured sale address, `/api/buyer/verify` returns `503` and tasks remain locked.
 
+## Vercel
+
+Import this directory as a Vite project on Vercel (Node 22.12+). Use the assigned `vercel.app` address. `vercel.json` builds `dist/` and routes `/api/*` through `api/rewards.mjs`. Set `VITE_GOKE_PRESALE` and `VITE_GOKE_LOCK` on Vercel once deployed, then rebuild.
+
+Run `npm ci`, `npm run build`, then `npm start` on a persistent Node host behind HTTPS. Keep `REWARD_DATA_DIR` on a durable volume. Set `SITE_ORIGIN` to the exact Vercel site origin, `GOKE_PRESALE` to the same sale address, and configure `ADMIN_PASSWORD` and a stable random `REWARD_SECRET` (32+ characters) there. Enable `TRUST_PROXY=1` only behind a trusted proxy that validates forwarded IPs.
+
+Set `REWARDS_ORIGIN` in Vercel to that separate HTTPS Node origin, without `/api`, and redeploy. Without it the API returns 503. Never use ephemeral Vercel function storage for the database. Keep previews separate from live rewards data.
+
 ## Deployment parameters
 
 Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these immutable constructor arguments before signing:

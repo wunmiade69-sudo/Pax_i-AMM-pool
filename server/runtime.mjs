@@ -35,6 +35,7 @@ export function createRuntime(env = process.env, cwd = process.cwd()) {
       return { txHash: record.hash, block: record.height }
     }
   }
-  const api = createApi({ rewards, adminPassword: env.ADMIN_PASSWORD, trustProxy: env.TRUST_PROXY === '1', verifyBuyer })
+  const siteOrigin = env.SITE_ORIGIN ? new URL(env.SITE_ORIGIN).origin : undefined
+  const api = createApi({ rewards, adminPassword: env.ADMIN_PASSWORD, trustProxy: env.TRUST_PROXY === '1', verifyBuyer, siteOrigin })
   return { rewards, api, dir }
 }

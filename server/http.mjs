@@ -33,7 +33,7 @@ function sameSecret(given, expected) {
   return timingSafeEqual(a, b)
 }
 
-export function createApi({ rewards, adminPassword, trustProxy = false, verifyBuyer }) {
+export function createApi({ rewards, adminPassword, trustProxy = false, verifyBuyer, siteOrigin }) {
   const adminReady = typeof adminPassword === 'string' && adminPassword.length >= 12
   const buckets = new Map()
   function limited(key, max, windowMs) {
@@ -68,7 +68,7 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
       if (!['GET', 'HEAD'].includes(req.method) && origin) {
         let host
         try { host = new URL(origin).host } catch {}
-        if (host !== req.headers.host) throw new HttpError(403, 'Cross-origin requests are not allowed.')
+        if (siteOrigin ? origin !== siteOrigin : host !== req.headers.host) throw new HttpError(403, 'Cross-origin requests are not allowed.')
       }
       const ip = clientIp(req)
       const path = req.url.split('?')[0]

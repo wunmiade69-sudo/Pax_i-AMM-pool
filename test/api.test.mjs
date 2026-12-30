@@ -13,7 +13,7 @@ test('HTTP API enforces sessions, origin checks, admin auth and desired conversi
   const dir=mkdtempSync(join(tmpdir(),'goke-http-'))
   const rewards=new Rewards({dir,secret:'k'.repeat(40),ipSecret:'p'.repeat(40)})
   const proof='0x'+'ab'.repeat(32)
-  const api=createApi({rewards,adminPassword:'private-admin-pass',verifyBuyer:async(wallet,hash)=>{
+  const api=createApi({rewards,siteOrigin:'https://preview.example',adminPassword:'private-admin-pass',verifyBuyer:async(wallet,hash)=>{
     if(hash!==proof)throw new HttpError(400,'No purchase found.')
     return {txHash:hash,block:42}
   }})
@@ -24,7 +24,9 @@ test('HTTP API enforces sessions, origin checks, admin auth and desired conversi
   const post=(route,data,headers={})=>fetch(url+route,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)})
   const patch=(route,data,headers={})=>fetch(url+route,{method:'PATCH',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)})
   const wallet=new Wallet('0x'+'33'.repeat(32))
-  const nonce=await (await post('/api/nonce',{wallet:wallet.address})).json()
+  const request=await post('/api/nonce',{wallet:wallet.address},{Origin:'https://preview.example'})
+  assert.equal(request.status,200)
+  const nonce=await request.json()
   const session=await (await post('/api/session',{wallet:wallet.address,signature:wallet.signMessageSync(nonce.message)})).json()
   const auth={Authorization:'Bearer '+session.token}
   assert.equal((await post('/api/checkin',{},auth)).status,403)
