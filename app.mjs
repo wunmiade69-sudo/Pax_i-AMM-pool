@@ -1,7 +1,8 @@
 import {BrowserProvider, JsonRpcProvider, Contract, formatEther as fmt, parseEther} from 'ethers'
 import {quote,launchAmount} from './quote.mjs'
 
-const token = '0xeda04581461bc308e60052fe489e20c3f78d6e4e'
+import {saleAddress,saleAbi} from './sale-config.mjs'
+let token
 const addresses = {
   CAKE:'0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82',
   ETH:'0x2170ed0880ac9a755fd29b2688956bd959f933f8',
@@ -27,7 +28,6 @@ const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwo
 const $ = id => document.getElementById(id)
 const text = (id,value) => $(id).textContent = value
 let signer, pool, wallet, removing = false, order
-$('token').href = `https://bscscan.com/token/${token}`
 for (let i=0; i<32; i++) {
   $('waves').insertAdjacentHTML('beforeend',`<path d="M0 ${42+i*2} C155 ${-90+i*8} 260 ${270-i*8} 440 ${44+i*2}" stroke="hsl(${169+i*2} 95% 72%)" fill="none"/>`)
 }
@@ -36,7 +36,7 @@ async function refresh() {
   pool = wallet = undefined
   const provider = signer?.provider ?? rpc
   const baseAddress = addresses[symbol]
-  text('heading',`PAXI / ${symbol}`)
+  text('heading',`GOKE / ${symbol}`)
   text('asset',`${symbol === 'BNB' ? 'WBNB' : symbol} ↗`)
   $('asset').href = `https://bscscan.com/token/${baseAddress}`
   $('pair').hidden = true
@@ -55,7 +55,7 @@ async function refresh() {
   pool = {base,paxi,supply}
   text('base',fmt(base))
   text('paxi',fmt(paxi))
-  text('rate',supply ? `1 PAXI ≈ ${+(Number(base)/Number(paxi)).toPrecision(8)} ${symbol}` : 'Target starting price: $0.001 per PAXI')
+  text('rate',supply ? `1 GOKE ≈ ${+(Number(base)/Number(paxi)).toPrecision(8)} ${symbol}` : 'Target starting price: $0.001 per GOKE')
   if (!owner) return
   const stable = symbol === 'BNB' ? null : new Contract(baseAddress,erc,provider)
   const [native,tokens,shares,approved,lpApproved,balance,allowed] = await Promise.all([
@@ -79,16 +79,16 @@ function preview() {
   text('action',!signer ? 'Connect wallet' : !wallet ? 'Refresh balances' : removing ? 'Remove liquidity' : first ? 'Create pool & add liquidity' : 'Add liquidity')
   $('action').disabled = !!wallet
   text('balance',wallet ? `Available: ${fmt(removing ? wallet.shares : wallet.balance)}` : removing ? 'Redeem' : 'Deposit')
-  text('other',removing ? 'Estimated withdrawal' : wallet ? `Available: ${fmt(wallet.tokens)} PAXI` : 'Matching deposit')
-  if (first) text('quote',stable ? `1 ${symbol} = 1,000 PAXI, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per PAXI.')
+  text('other',removing ? 'Estimated withdrawal' : wallet ? `Available: ${fmt(wallet.tokens)} GOKE` : 'Matching deposit')
+  if (first) text('quote',stable ? `1 ${symbol} = 1,000 GOKE, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per GOKE.')
   if (!pool || !$('amount').value) return
   try {
     const amount = parseEther($('amount').value)
     const initial = first ? launchAmount(amount,stable ? parseEther('1') : parseEther($('usd').value || '0')) : undefined
     const q = quote(pool,amount,removing,initial)
     $('match').value = fmt(q.paxi)
-    const price = first ? `Starting price: 1 PAXI ≈ ${+(Number(q.base)/Number(q.paxi)).toPrecision(9)} ${symbol}. ` : ''
-    text('quote',`${price}${removing ? `Receive ≈ ${fmt(q.base)} ${symbol} plus PAXI. ` : ''}Minimums: ${fmt(q.minBase)} ${symbol} and ${fmt(q.minPaxi)} PAXI`)
+    const price = first ? `Starting price: 1 GOKE ≈ ${+(Number(q.base)/Number(q.paxi)).toPrecision(9)} ${symbol}. ` : ''
+    text('quote',`${price}${removing ? `Receive ≈ ${fmt(q.base)} ${symbol} plus GOKE. ` : ''}Minimums: ${fmt(q.minBase)} ${symbol} and ${fmt(q.minPaxi)} GOKE`)
     if (!wallet) return
     if (removing && amount > wallet.shares) throw Error('Insufficient LP balance.')
     if (!wallet.native || (!removing && (q.base > wallet.balance || (symbol==='BNB' && q.base===wallet.native) || q.paxi > wallet.tokens))) throw Error('Check balances and leave BNB for gas.')
@@ -96,7 +96,7 @@ function preview() {
     if (removing && amount > wallet.lpApproved) [approve,spend] = [pair,amount]
     else if (!removing && q.paxi > wallet.approved) [approve,spend] = [token,q.paxi]
     else if (!removing && symbol !== 'BNB' && q.base > wallet.allowed) [approve,spend] = [addresses[symbol],q.base]
-    if (approve) text('action',`Approve ${fmt(spend)} ${removing ? 'LP' : approve===token ? 'PAXI' : symbol}`)
+    if (approve) text('action',`Approve ${fmt(spend)} ${removing ? 'LP' : approve===token ? 'GOKE' : symbol}`)
     order = {...q,amount,spend,approve}
     $('action').disabled = false
   } catch (e) { text('quote',e.code ? 'Enter a decimal amount with up to 18 places.' : e.message) }
@@ -156,6 +156,14 @@ async function run(task) {
   catch (e) { text('status', e.shortMessage || e.message || 'Request failed. Refresh and retry.') }
   finally { controls.forEach(el => el.disabled = false); preview() }
 }
+async function initialize() {
+  document.querySelectorAll('button,input,select').forEach(el=>el.disabled = true)
+  $('pair').hidden = true
+  if (!saleAddress) return text('status','GOKE is not deployed. Liquidity is unavailable.')
+  token = await new Contract(saleAddress,saleAbi,rpc).token()
+  $('token').href = `https://bscscan.com/token/${token}`
+  await run(refresh)
+}
 for (const tab of ['add','remove']) $(tab).onclick = () => {
   removing = tab === 'remove'
   $('amount').value = ''
@@ -174,4 +182,4 @@ $('symbol').onchange = () => {
   $('tx').hidden = true
   run(refresh)
 }
-run(refresh)
+initialize().catch(()=>text('status','Cannot load GOKE. Reload to retry.'))

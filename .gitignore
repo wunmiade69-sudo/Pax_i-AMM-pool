@@ -1,2 +1,4 @@
 node_modules/
 dist/
+contracts.json
+.env.local

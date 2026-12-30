@@ -1,11 +1,21 @@
-# Goke Token liquidity on BSC
+# Goke Token — BNB Smart Chain
 
-Goke Token is the app brand. The linked contract reports PAXI as both its name and symbol. For empty pools the app targets $0.001 per PAXI, assuming USDC and USDT are $1 each. For BNB, CAKE, ETH and BTCB enter the current USD price manually. This calculation sets an initial ratio, not a price floor.
+`contracts/Goke.sol` contains a fixed-supply OpenZeppelin ERC20 and a three-batch presale. The presale creates its own GOKE token. It has no connection to PAXI.
 
-PancakeSwap V2 on BNB Smart Chain (56). [PAXI](https://bscscan.com/token/0xeda04581461bc308e60052fe489e20c3f78d6e4e) · [WBNB pair](https://bscscan.com/address/0x149b138053d80d8d082409c8eec4702b14f9ad08) · [Router](https://bscscan.com/address/0x10ed43c718714eb63d5aa57b78b54704e256024e)
+## Local preview
 
-Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm test` for quote tests and `npm run build` for static hosting of `dist/` over HTTPS.
+With Node 22.12+ on Linux, run `npm ci`, `npm test`, `npm run dev`. `node compile.mjs` writes ABI and bytecode to `contracts.json`. `npm run build` produces the static site in `dist/`. The tests use local Anvil with a stand-in for BSC USDC. Without a configured sale, the site previews amounts and disables transactions.
 
-Each PancakeSwap V2 pair holds separate reserves. Connect a browser wallet, select the pairing asset and enter its deposit. Check the calculated PAXI amount, approve each required asset and confirm the liquidity transaction. The router creates the pair if missing and sends LP tokens to your wallet. Use Remove to redeem LP tokens for a share of both assets.
+## Deployment parameters
 
-For funded pools the app calculates matching PAXI from reserves. Verify the ratio before signing. The router wraps and unwraps BNB. Leave BNB for gas. Quotes use the last refresh and assume standard token transfers without taxes. Router minimums allow 0.5% slippage with a ten-minute deadline.
+Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these immutable constructor arguments before signing:
+
+- `recipient`: public treasury address for proceeds and non-sale supply.
+- `boundaries`: four increasing UTC Unix timestamps (seconds): three batch starts and the exclusive end of batch 3. The first must be in the future.
+- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. No carryover. After batch 3 anyone may call `releaseUnsold()` to send leftovers to the treasury.
+
+Verify both contracts and the treasury before setting `VITE_GOKE_PRESALE` in `.env.local` to the public presale address and rebuilding. The liquidity page resolves GOKE from `token()` on this presale.
+
+## Terms
+
+Each batch sells 1,000 GOKE per [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d). Both assets use 18 decimals. Approving USDC and buying are separate transactions. Purchases deliver GOKE immediately and are final. There is no automatic liquidity provision, vesting, price guarantee or refund. The PancakeSwap V2 page handles liquidity separately. The contracts have not been independently audited.
