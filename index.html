@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paxi Pool · BNB Smart Chain</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><span>≈</span> Paxi Pool</strong><aside>BNB Smart Chain</aside></header>
+<main>
+  <section>
+    <h1 id="heading">PAXI / USDC</h1>
+    <p id="rate">PancakeSwap V2</p>
+    <svg viewBox="0 0 440 150" aria-hidden="true" id="waves"></svg>
+    <h2>Pool reserves</h2>
+    <div class="row"><a id="token">PAXI ↗</a><output id="paxi">—</output></div>
+    <div class="row"><a id="asset">USDC ↗</a><output id="base">—</output></div>
+    <div class="row">Your LP tokens<output id="lp">—</output></div>
+    <div class="row"><a id="pair">Pool on BscScan ↗</a><button id="refresh">Refresh</button></div>
+  </section>
+  <article>
+    <nav><button id="add" aria-pressed="true">Add</button><button id="remove" aria-pressed="false">Remove</button></nav>
+    <h2>PAXI / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option></select></h2>
+    <p id="hint">PancakeSwap V2 · BSC mainnet</p>
+    <small id="wallet"></small>
+    <label><small id="balance">Deposit</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b id="unit">BNB</b></span></label>
+    <label><small id="other">Matching deposit</small><span><input id="match" inputmode="decimal" placeholder="0.0"><b>PAXI</b></span></label>
+    <p id="quote"></p>
+    <p>Check the price before signing. Slippage limit: 0.5%.</p>
+    <button id="action">Connect wallet</button>
+    <p id="status" role="status"></p><a id="tx" hidden>View transaction ↗</a>
+  </article>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>

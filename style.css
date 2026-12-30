@@ -1,0 +1,43 @@
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:auto;width:min(92%,1020px);background:#091732;color:#eff7ff;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main,.row,label span,nav {display:flex;align-items:center;justify-content:space-between}
+header {padding:20px 0;border-bottom:1px solid #314363}
+strong {font-size:21px;letter-spacing:-1px}
+strong span {color:#79eddc;font-size:32px;vertical-align:middle}
+aside {font-size:14px;color:#79eddc}
+button {background:#21375c;color:inherit;border:0;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;padding:10px 14px}
+button:hover {filter:brightness(1.18)}
+button:disabled {opacity:.55;cursor:default}
+a {color:inherit}
+select {font:inherit;color:#1742a8;background:#dce6ff;border:none;border-radius:8px;padding:4px 12px}
+output, article {overflow-wrap:anywhere}
+#action {margin-top:16px}
+main {margin:7vh auto;gap:8%}
+section,article {flex:1;min-width:0}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(32px,4vw,52px);letter-spacing:-.055em}
+h2 {letter-spacing:-.04em;font-size:26px}
+section h2 {font-size:19px;margin-bottom:10px}
+section p {color:#79eddc}
+svg {width:100%;margin:16px auto}
+.row {padding:12px 0;color:#bbcae4;border-top:1px solid #314363}
+output {color:white}
+article {background:#f5f8ff;color:#091732;padding:clamp(18px,3vw,36px);border-radius:24px}
+nav {margin-bottom:20px}
+nav button {background:none;flex:1;padding-inline:6px}
+[aria-pressed=true] {background:#dce6ff;color:#1742a8}
+article p,small {color:#495d7b;font-size:14px}
+#hint {margin:3px 0 22px}
+label {display:block;background:white;padding:15px;border:1px solid #d7e0f1;border-radius:14px;margin-top:10px}
+label span {margin-top:6px}
+input {min-width:0;width:100%;font:600 clamp(20px,3vw,28px) system-ui;color:inherit;border:none}
+#quote {margin:18px 0}
+#action {width:100%;background:#244dcc;color:white;padding:15px}
+#status:not(:empty) {margin-top:12px;text-align:center;color:#096858}
+@media(max-width:740px){
+  main {flex-direction:column-reverse;margin:24px auto;gap:28px}
+  section,article {width:min(100%,460px)}
+  svg {max-height:88px}
+  header {padding:12px 0}
+}
