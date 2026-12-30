@@ -39,8 +39,8 @@ ADMIN_PASSWORD=at-least-12-characters-long
 Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these immutable constructor arguments before signing:
 
 - `recipient`: public treasury address for proceeds and non-sale supply.
-- `boundaries`: four increasing UTC Unix timestamps (seconds): three batch starts and the exclusive end of batch 3. The first must be in the future.
-- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. No carryover. After batch 3 anyone may call `releaseUnsold()` to send leftovers to the treasury.
+- `firstStart`: one future UTC Unix timestamp in seconds for the January 1 opening. Confirm the year and time before deploying.
+- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
 
 Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
 

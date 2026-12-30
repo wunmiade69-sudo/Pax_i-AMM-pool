@@ -5,7 +5,7 @@ import {once} from 'node:events'
 import {ContractFactory, Contract, JsonRpcProvider,keccak256,AbiCoder,toBeHex} from 'ethers'
 import {compile} from '../compile.mjs'
 
-test('three timed batches deliver immediately and settle to treasury',async t=>{
+test('sellouts trigger 48-hour gaps, immediate delivery and final closure',async t=>{
   const {GokePresale,GokeToken} = compile()
   const node = spawn(`node_modules/@foundry-rs/anvil-${process.platform}-${process.arch}/bin/anvil`,['--port','0','--chain-id','56'])
   t.after(()=>node.kill())
@@ -20,7 +20,9 @@ test('three timed batches deliver immediately and settle to treasury',async t=>{
   }
   const unit = 10n**18n
   const start = (await rpc.getBlock('latest')).timestamp + 100
-  const sale = await deploy(GokePresale,treasury,[start,start+100,start+200,start+300],[100000,200000,300000])
+  const sale = await deploy(GokePresale,treasury,start,[100000,200000,300000])
+  assert.equal(await sale.times(1),0n)
+  assert.equal(await sale.times(2),0n)
   const token = new Contract(await sale.token(),GokeToken.abi,buyer)
   assert.equal(await token.symbol(),'GOKE')
   assert.equal(await token.totalSupply(),1000000000n*unit)
@@ -43,17 +45,30 @@ test('three timed batches deliver immediately and settle to treasury',async t=>{
   await (await reviewer.setEligibility(buyer.address,start+100)).wait()
   await assert.rejects(sale.buy.staticCall(1,unit))
   const approval = await (await usdc.approve(sale.target,6n*unit)).wait()
-  await assert.rejects(sale.releaseUnsold.staticCall())
-  await assert.rejects(sale.buy.staticCall(1,unit+1n))
+  await assert.rejects(sale.buy.staticCall(1,unit+1n),/Wallet limit/)
+  await advance(start+100)
+  await assert.rejects(sale.buy.staticCall(1,unit),/Eligibility/)
+  await (await reviewer.setEligibility(buyer.address,start+1000000)).wait()
+  const soldSlot = BigInt(GokePresale.storageLayout.storage.find(v=>v.label==='sold').slot)
   for (let i=1;i<=3;i++) {
-    if(i>1) {
-      await advance(start+100*(i-1))
-      await assert.rejects(sale.buy.staticCall(i,unit),/Eligibility/)
-      await (await reviewer.setEligibility(buyer.address,start+100*i)).wait()
-    }
+    await advance((await rpc.getBlock('latest')).timestamp+200000)
+    assert.equal(await sale.activeBatch(),BigInt(i))
+    if(i<3) assert.equal(await sale.times(i),0n)
     await assert.rejects(sale.buy.staticCall(i+1,unit))
+    // Simulate prior buyers, leaving 1,000 GOKE for the last real transaction.
+    const slot = soldSlot + BigInt(i-1)
+    await rpc.send('anvil_setStorageAt',[sale.target,toBeHex(slot,32),toBeHex(await sale.caps(i-1)-1000n*unit,32)])
     const tx = await (await sale.buy(i,unit)).wait()
-    await assert.rejects(sale.buy.staticCall(i,BigInt(i-1)*unit+1n),/Wallet limit/)
+    assert.equal(await sale.activeBatch(),0n)
+    const end = (await rpc.getBlock(tx.blockNumber)).timestamp
+    if(i<3) {
+      const next = end+172800
+      assert.equal(await sale.times(i),BigInt(next))
+      await advance(next-1)
+      await assert.rejects(sale.buy.staticCall(i+1,unit),/Batch closed/)
+      await advance(next)
+      assert.equal(await sale.activeBatch(),BigInt(i+1))
+    }
     const {purchaseReceipt} = await import('../receipt.mjs')
     const [record] = (await purchaseReceipt(rpc,sale.target,tx.hash)).entries
     assert.equal(record.buyer,buyer.address)
@@ -67,10 +82,9 @@ test('three timed batches deliver immediately and settle to treasury',async t=>{
     assert.equal(await token.balanceOf(buyer.address),BigInt(i)*1000n*unit)
     assert.equal(await usdc.balanceOf(treasury),BigInt(i)*103n*unit/100n)
   }
-  await advance(start+300)
+  await advance(start+1100000)
   await assert.rejects(sale.buy.staticCall(3,unit))
-  await (await sale.releaseUnsold()).wait()
-  assert.equal(await token.balanceOf(treasury),999997000n*unit)
+  assert.equal(await sale.activeBatch(),0n)
   await (await token.transfer(treasury,unit)).wait()
   assert.equal(await token.balanceOf(buyer.address),2999n*unit)
 })

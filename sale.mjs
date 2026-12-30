@@ -59,7 +59,7 @@ async function refresh() {
   const sale = new Contract(saleAddress,saleAbi,signer || rpc)
   const [asset,token,active,dates,caps,sold] = await Promise.all([
     sale.USDC(),sale.token(),sale.activeBatch(),
-    Promise.all([0,1,2,3].map(i=>sale.times(i))),
+    Promise.all([0,1,2].map(i=>sale.times(i))),
     Promise.all([0,1,2].map(i=>sale.caps(i))),
     Promise.all([0,1,2].map(i=>sale.sold(i)))])
   if (asset.toLowerCase() !== usdc) throw Error('Unexpected payment asset.')
@@ -72,16 +72,18 @@ async function refresh() {
     eligible = expiry > BigInt(block.timestamp)
     walletRoom -= used
   }
-  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules and risks before signing.` : 'No batch is currently active.'
+  const next = sold.findIndex((value,i)=>value<caps[i])
+  const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,19).replace('T',' ')+' UTC'
+  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules and risks before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
   $('contract').href = `https://bscscan.com/address/${saleAddress}`
   $('token').href = `https://bscscan.com/token/${token}`
-  const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,16).replace('T',' ')
   for (let i=0;i<3;i++) {
-    $(`batch${i}`).textContent = `${utc(dates[i])} – ${utc(dates[i+1])} UTC\n${formatEther(sold[i])} / ${formatEther(caps[i])} GOKE sold`
+    const status = sold[i]===caps[i] ? 'Sold out' : Number(active)===i+1 ? 'Open' : dates[i] ? utc(dates[i]) : `48 hours after Batch ${i} sells out`
+    $(`batch${i}`).textContent = `${status}\n${formatEther(sold[i])} / ${formatEther(caps[i])} GOKE sold`
   }
   batch = Number(active)
   remaining = batch ? caps[batch-1]-sold[batch-1] : 0n
-  $('title').textContent = batch ? `Batch ${batch} · ${remaining ? 'Open' : 'Sold out'}` : 'Presale closed'
+  $('title').textContent = batch ? `Batch ${batch} · Open` : next<0 ? 'Sold out' : next===0 ? 'Upcoming' : '48-hour break'
   $('hint').textContent = signer ? `BSC · ${signer.address}` : 'BNB Smart Chain · USDC'
 }
 

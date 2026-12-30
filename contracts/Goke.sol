@@ -59,7 +59,8 @@ contract GokePresale is ReentrancyGuard {
     IERC20 public constant USDC = IERC20(0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d);
     GokeToken public immutable token;
     address public immutable treasury;
-    uint256[4] public times;
+    uint256 public constant GAP = 2 days;
+    uint256[3] public times; // Opening timestamps; zero until the preceding sellout.
     uint256[3] public caps;
     uint256[3] public sold;
 
@@ -71,22 +72,22 @@ contract GokePresale is ReentrancyGuard {
     // The treasury records a time-limited off-chain review. Zero revokes access.
     function setEligibility(address buyer, uint256 expiry) external {
         require(msg.sender == treasury, "Treasury only");
-        require(buyer != address(0) && expiry <= times[3], "Invalid eligibility");
+        require(buyer != address(0) && (expiry == 0 || expiry > block.timestamp), "Invalid eligibility");
         eligibleUntil[buyer] = expiry;
         emit EligibilityUpdated(buyer, expiry);
     }
 
-    /// @param boundaries UTC Unix seconds: three starts and one exclusive end.
+    /// @param firstStart First opening in UTC Unix seconds.
     /// @param allocations Whole GOKE per batch; stored on chain in base units.
-    constructor(address recipient, uint256[4] memory boundaries, uint256[3] memory allocations) {
+    constructor(address recipient, uint256 firstStart, uint256[3] memory allocations) {
         require(block.chainid == 56, "BSC only");
         require(recipient != address(0) && recipient != address(this) && recipient != address(USDC), "Invalid treasury");
-        require(boundaries[0] > block.timestamp, "Start must be in future");
+        require(firstStart > block.timestamp, "Start must be in future");
         treasury = recipient;
-        times = boundaries;
+        times[0] = firstStart;
         uint256 reserved;
         for (uint256 i; i < 3; ++i) {
-            require(boundaries[i] < boundaries[i+1] && allocations[i] > 0, "Invalid batch");
+            require(allocations[i] > 0, "Invalid batch");
             caps[i] = allocations[i] * 1 ether;
             reserved += caps[i];
         }
@@ -96,9 +97,10 @@ contract GokePresale is ReentrancyGuard {
     }
 
     function activeBatch() public view returns (uint256) {
-        if (block.timestamp < times[0] || block.timestamp >= times[3]) return 0;
-        if (block.timestamp < times[1]) return 1;
-        return block.timestamp < times[2] ? 2 : 3;
+        for (uint256 i; i < 3; ++i) {
+            if (sold[i] < caps[i]) return times[i] != 0 && block.timestamp >= times[i] ? i + 1 : 0;
+        }
+        return 0;
     }
 
     function buy(uint256 batch, uint256 payment) external nonReentrant {
@@ -110,6 +112,7 @@ contract GokePresale is ReentrancyGuard {
         require(purchased[batch][msg.sender] + amount <= caps[batch-1] / 100, "Wallet limit");
         purchased[batch][msg.sender] += amount;
         sold[batch-1] += amount;
+        if (batch < 3 && sold[batch-1] == caps[batch-1]) times[batch] = block.timestamp + GAP;
         // Round up to the smallest USDC unit so splitting orders cannot avoid fees.
         uint256 fee = (payment * 3 + 99) / 100; // 3% of the subtotal
         USDC.safeTransferFrom(msg.sender, treasury, payment + fee);
@@ -117,8 +120,4 @@ contract GokePresale is ReentrancyGuard {
         emit Purchased(msg.sender, batch, payment, fee, amount);
     }
 
-    function releaseUnsold() external nonReentrant {
-        require(block.timestamp >= times[3], "Sale not finished");
-        token.transfer(treasury, token.balanceOf(address(this)));
-    }
 }
