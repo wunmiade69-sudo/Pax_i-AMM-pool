@@ -36,7 +36,7 @@ server.on('error', error => {
   process.exitCode = 1
 })
 server.listen(port, host, () => {
-  console.log(`Goke Token: http://${host}:${port}`)
+  console.log(`Goke: http://${host}:${port}`)
   const methods = [...(runtime.admin.supabase ? ['supabase'] : []), ...(runtime.admin.password ? ['password'] : [])]
   console.log(`Task admin: ${methods.length ? `enabled (${methods.join(', ')})` : 'disabled (configure Supabase admin auth or set ADMIN_PASSWORD)'}`)
 })

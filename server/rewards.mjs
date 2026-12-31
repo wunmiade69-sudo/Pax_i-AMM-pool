@@ -170,7 +170,7 @@ export class Rewards {
     this.db.prepare('INSERT INTO nonces(wallet,nonce,issued) VALUES (?,?,?) ON CONFLICT(wallet) DO UPDATE SET nonce=excluded.nonce,issued=excluded.issued').run(wallet, nonce, issued)
     return {
       nonce,
-      message: `Goke Token task rewards\nWallet: ${wallet}\nNonce: ${nonce}\nThis signature proves wallet control and does not send a transaction.`
+      message: `Goke task rewards\nWallet: ${wallet}\nNonce: ${nonce}\nThis signature proves wallet control and does not send a transaction.`
     }
   }
 
@@ -178,7 +178,7 @@ export class Rewards {
     const wallet = address(walletInput)
     const record = this.db.prepare('SELECT * FROM nonces WHERE wallet=?').get(wallet)
     if (!record || record.issued + 600000 < this.now()) throw new HttpError(401, 'Request a new sign-in message.')
-    const message = `Goke Token task rewards\nWallet: ${wallet}\nNonce: ${record.nonce}\nThis signature proves wallet control and does not send a transaction.`
+    const message = `Goke task rewards\nWallet: ${wallet}\nNonce: ${record.nonce}\nThis signature proves wallet control and does not send a transaction.`
     let verified = false
     try { verified = verifyMessage(message, String(signature || '')).toLowerCase() === wallet } catch {}
     if (!verified) throw new HttpError(401, 'Wallet signature does not match.')
