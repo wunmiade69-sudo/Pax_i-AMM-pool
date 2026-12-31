@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f7c674"/><path fill="#211527" d="M52 24H40a12 12 0 1 0 2 14H30l5-10h19v5a22 22 0 1 1-2-9Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120">
+ <defs>
+  <linearGradient id="rim" x2=".8" y2="1"><stop stop-color="#a75b21"/><stop offset=".23" stop-color="#ffde84"/><stop offset=".38" stop-color="#fffade"/><stop offset=".6" stop-color="#ba641f"/><stop offset=".77" stop-color="#ffe294"/><stop offset="1" stop-color="#60311c"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#623211"/><stop offset=".35" stop-color="#ffdd90"/><stop offset=".52" stop-color="#ac5720"/><stop offset=".8" stop-color="#522414"/><stop offset="1" stop-color="#ea9637"/></linearGradient>
+  <linearGradient id="face" x2=".8" y2="1"><stop stop-color="#ffda77"/><stop offset=".24" stop-color="#fff0ad"/><stop offset=".53" stop-color="#e59031"/><stop offset=".78" stop-color="#ffc85c"/><stop offset="1" stop-color="#ffe8a2"/></linearGradient>
+  <path id="g" d="M51-20H21A29 29 0 1 0 25 15H-5L7-10H54V2A54 54 0 1 1 51-20Z"/>
+  <path id="spark" fill="#fff1b5" d="M0-12Q1 0 9 0Q1 0 0 12Q-1 0-9 0Q-1 0 0-12"/>
+ </defs>
+ <g transform="translate(64 61) rotate(16) scale(.44)">
+  <circle cx="-17" cy="5" r="106" fill="url(#side)" stroke="url(#rim)" stroke-width="2"/>
+  <circle cx="-10" cy="3" r="106" fill="none" stroke="#432219" stroke-opacity=".7" stroke-width="14" stroke-dasharray="1.5 3.5"/>
+  <circle r="106" fill="url(#rim)" stroke="#ffe6a0" stroke-width="2"/>
+  <circle r="98" fill="url(#face)" stroke="#a8551c" stroke-width="3"/>
+  <circle r="93" fill="none" stroke="#9e5c29" stroke-width="6" stroke-dasharray="1 4"/>
+  <circle r="84" fill="none" stroke="url(#rim)" stroke-width="5"/>
+  <circle r="80" fill="none" stroke="#fff5bc"/>
+  <use xlink:href="#g" fill="#ffed9c" y="3"/><use xlink:href="#g" fill="#6d360e"/><use xlink:href="#g" fill="#351e24" y="-3"/>
+ </g>
+ <g transform="translate(103 16) scale(.85)"><use xlink:href="#spark"/></g>
+ <circle cx="99" cy="36" r="2" fill="#e6c4ff"/>
+ <circle cx="18" cy="84" r="1.7" fill="#e6c4ff"/>
+</svg>

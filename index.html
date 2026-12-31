@@ -5,16 +5,32 @@
 <title>Goke Token · Presale</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="./mark.svg">
-<header><strong>Goke Token</strong><nav><a href="./" aria-current="page">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./task.html">Tasks</a><a href="./lock.html">Lock</a></nav><aside>BNB Smart Chain</aside></header>
+<header>
+  <a class="brand" href="./" aria-label="Goke Token home">
+    <img src="./mark.svg" alt="" width="42" height="42">
+    <span class="brand-text"><b class="brand-name">Goke Token</b><small>To arise</small></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav id="site-nav" aria-label="Main">
+    <a href="./" aria-current="page">Presale</a>
+    <a href="./liquidity.html">Liquidity</a>
+    <a href="./task.html">Tasks</a>
+    <a href="./lock.html">Lock</a>
+    <a href="./whitepaper.html">Whitepaper</a>
+    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+  </nav>
+  <aside>BNB Smart Chain</aside>
+</header>
 <main>
   <section class="hero">
     <img src="./orbit.svg" alt="" width="560" height="252">
+    <p class="hero-tag">Goke means to arise</p>
     <h1>GOKE presale</h1>
     <p>All three batches: <b>0.001 USDC</b> per GOKE + 3% fee.</p>
   </section>
   <section class="details">
     <h2>Batch schedule</h2>
-    <div class="row"><b>Batch 1</b><output id="batch0">January 15 · Planned</output></div>
+    <div class="row"><b>Batch 1</b><output id="batch0">January 15, 2027 · Planned</output></div>
     <div class="row"><b>Batch 2</b><output id="batch1">48 hours after Batch 1 sells out</output></div>
     <div class="row"><b>Batch 3</b><output id="batch2">48 hours after Batch 2 sells out</output></div>
     <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
@@ -46,6 +62,7 @@
 </main>
 <section id="receipt" hidden tabindex="-1"><h2>GOKE presale receipt</h2><p>BNB Smart Chain · Confirmed transaction</p><div id="record"></div><a id="verify">Verify on BscScan ↗</a> <button id="print">Print / Save PDF</button></section>
 <dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>This preview is free. No tokens or funds will be transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
-<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span>Whitepaper <a href="./whitepaper.html">Read</a></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<script type="module" src="nav.mjs"></script>
 <script type="module" src="sale.mjs"></script>
 </html>

@@ -321,7 +321,7 @@ function switchTab(next, clear = true) {
 }
 
 async function run(task) {
-  const controls = [...document.querySelectorAll('button, input, select')]
+  const controls = [...document.querySelectorAll('main button, main input, main select')]
   controls.forEach(node => { node.disabled = true })
   $('status').textContent = ''
   try { await task() }

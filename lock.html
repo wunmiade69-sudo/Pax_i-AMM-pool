@@ -6,7 +6,22 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="icon" href="./mark.svg">
-<header><strong>Goke Token</strong><nav><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./task.html">Tasks</a><a href="./lock.html" aria-current="page">Lock</a></nav><aside>BNB Smart Chain</aside></header>
+<header>
+  <a class="brand" href="./" aria-label="Goke Token home">
+    <img src="./mark.svg" alt="" width="42" height="42">
+    <span class="brand-text"><b class="brand-name">Goke Token</b><small>To arise</small></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav id="site-nav" aria-label="Main">
+    <a href="./">Presale</a>
+    <a href="./liquidity.html">Liquidity</a>
+    <a href="./task.html">Tasks</a>
+    <a href="./lock.html" aria-current="page">Lock</a>
+    <a href="./whitepaper.html">Whitepaper</a>
+    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+  </nav>
+  <aside>BNB Smart Chain</aside>
+</header>
 <main>
   <section class="hero">
     <img src="./orbit.svg" alt="" width="560" height="252">
@@ -51,6 +66,7 @@
     <p id="status" role="status"></p><a id="tx" hidden target="_blank" rel="noopener noreferrer">View transaction ↗</a>
   </article>
 </main>
-<footer><span>LP lock <b>GokeLiquidityLock</b></span><span>Minimum term <b>30 days</b></span><span>Admin early withdraw <b>None</b></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<footer><span>LP lock <b>GokeLiquidityLock</b></span><span>Minimum term <b>30 days</b></span><span>Admin early withdraw <b>None</b></span><span>Whitepaper <a href="./whitepaper.html">Read</a></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<script type="module" src="nav.mjs"></script>
 <script type="module" src="lock.mjs"></script>
 </html>

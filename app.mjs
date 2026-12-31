@@ -294,7 +294,7 @@ async function transact() {
 }
 
 async function run(task) {
-  const controls = document.querySelectorAll('button,input,select')
+  const controls = document.querySelectorAll('main button, main input, main select')
   controls.forEach(el => { el.disabled = true })
   text('status','')
   try { await task() }
@@ -327,7 +327,7 @@ function setSide(next) {
   preview()
 }
 
-document.querySelectorAll('button,input,select').forEach(el => { el.disabled = true })
+document.querySelectorAll('main button, main input, main select').forEach(el => { el.disabled = true })
 $('pair').hidden = true
 $('add').onclick = () => setMode('add')
 $('remove').onclick = () => setMode('remove')

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goke Token · Whitepaper</title>
+<meta name="description" content="Goke whitepaper: GOKE token facts, three-batch USDC presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and important risks.">
+<meta name="theme-color" content="#110e1b">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="icon" href="./mark.svg">
+<header>
+  <a class="brand" href="./" aria-label="Goke Token home">
+    <img src="./mark.svg" alt="" width="42" height="42">
+    <span class="brand-text"><b class="brand-name">Goke Token</b><small>To arise</small></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav id="site-nav" aria-label="Main">
+    <a href="./">Presale</a>
+    <a href="./liquidity.html">Liquidity</a>
+    <a href="./task.html">Tasks</a>
+    <a href="./lock.html">Lock</a>
+    <a href="./whitepaper.html" aria-current="page">Whitepaper</a>
+    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+  </nav>
+  <aside>BNB Smart Chain</aside>
+</header>
+<main class="wide terms whitepaper">
+  <section class="page-head">
+    <p class="eyebrow">Whitepaper · Version 1.0</p>
+    <h1>Goke whitepaper</h1>
+    <p><b>Goke means “to arise.”</b> GOKE is a fixed-supply BEP-20 token on BNB Smart Chain. This paper explains the token, the three-batch USDC presale, PancakeSwap V2 liquidity and LP locking, and the buyer-gated community tasks.</p>
+    <p class="small muted">Last updated: 31 December 2026 · Pre-deployment edition</p>
+  </section>
+
+  <p class="notice warn">This document describes the current design and confirmed rules. It is not an offer, financial advice or a promise of returns. Crypto assets are risky, you could lose the full amount you pay, and the smart contracts have not been independently audited. Read the <a href="./terms.html">terms and conditions</a>.</p>
+
+  <nav class="wp-toc card" aria-label="Whitepaper contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#token">Token facts</a></li>
+      <li><a href="#presale">Presale</a></li>
+      <li><a href="#liquidity">Liquidity and LP lock</a></li>
+      <li><a href="#tasks">Tasks and community rewards</a></li>
+      <li><a href="#security">Security and access</a></li>
+      <li><a href="#risks">Risks and important notes</a></li>
+      <li><a href="#links">Status and important links</a></li>
+    </ol>
+  </nav>
+
+  <div class="terms-grid">
+    <section class="card" id="overview">
+      <h2>1. Overview</h2>
+      <p><b>Goke means “to arise.”</b> The name and coin mark carry that meaning: a rising spark above the GOKE coin, and a bold “G” whose inner bar lifts upward.</p>
+      <p>GOKE is a fixed-supply BEP-20 token on BNB Smart Chain (BSC). The project is built around four connected parts:</p>
+      <ul>
+        <li><b>Presale:</b> three USDC batches at 0.001 USDC per GOKE, with a 3% fee, wallet caps and treasury-reviewed eligibility.</li>
+        <li><b>Liquidity:</b> GOKE pairs on PancakeSwap V2, with target starting price of $0.001 per GOKE.</li>
+        <li><b>LP lock:</b> an optional lock contract for PancakeSwap LP tokens, with a 30-day minimum term and no admin early withdrawal.</li>
+        <li><b>Tasks:</b> buyer-gated daily check-ins and social tasks that record campaign points — not spendable tokens.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="token">
+      <h2>2. Token facts</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>Name</td><td>Goke Token</td></tr>
+            <tr><td>Symbol</td><td>GOKE</td></tr>
+            <tr><td>Network</td><td>BNB Smart Chain (BSC), chain ID 56</td></tr>
+            <tr><td>Standard</td><td>BEP-20 (ERC-20 compatible)</td></tr>
+            <tr><td>Total supply</td><td>1,000,000,000 GOKE, fixed</td></tr>
+            <tr><td>Decimals</td><td>18</td></tr>
+            <tr><td>Transfer tax</td><td>0%</td></tr>
+            <tr><td>Initial supply</td><td>Minted once when the presale contract is deployed; there is no later mint function</td></tr>
+            <tr><td>Allocation</td><td>GOKE reserved for the three sale batches stays in the presale contract. The rest is sent to the treasury address at deployment. Batch sizes will be published before deployment.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="presale">
+      <h2>3. Presale</h2>
+      <ul>
+        <li><b>Price:</b> 0.001 USDC per GOKE in all three batches.</li>
+        <li><b>Fee:</b> a 3% fee is added to every purchase, rounded up to the smallest USDC unit. BNB network fees (gas) are separate.</li>
+        <li><b>Batch 1:</b> planned for <b>January 15, 2027</b>. The exact UTC start time will be shown on the Presale page once the sale is deployed.</li>
+        <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. No purchases are possible during the 48-hour breaks, and the final sellout closes the sale. Unsold tokens are not released early.</li>
+        <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Orders fill in blockchain order, and an approval does not reserve tokens.</li>
+        <li><b>Eligibility:</b> the treasury must approve each wallet after review. Approval can expire or be revoked. It is your responsibility to make sure buying GOKE is lawful where you live.</li>
+        <li><b>Delivery and refunds:</b> GOKE is delivered to your wallet when the purchase confirms. The presale contract has no refund function, and confirmed transactions cannot be undone. Statutory rights that cannot be excluded may still apply.</li>
+        <li><b>Receipts:</b> every confirmed purchase can be looked up by transaction hash and printed from the Presale page.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="liquidity">
+      <h2>4. Liquidity and LP lock</h2>
+      <ul>
+        <li><b>Venue:</b> PancakeSwap V2 on BNB Smart Chain.</li>
+        <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding liquidity, removing liquidity and swapping through PancakeSwap V2.</li>
+        <li><b>Target starting price:</b> $0.001 per GOKE. After launch, market price is set by swaps and can move up or down.</li>
+        <li><b>Slippage:</b> swaps use a 0.5% slippage limit. Check the quote before signing.</li>
+        <li><b>LP lock:</b> locking transfers PancakeSwap V2 LP tokens to the GokeLiquidityLock contract. The minimum term is 30 days, and the unlock time is fixed when the lock is created. Only the wallet that created the lock can withdraw, and only after the unlock time. A permanent lock can never be withdrawn. There is no admin early-withdraw function. Locking does not remove market, pool or impermanent-loss risk.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="tasks">
+      <h2>5. Tasks and community rewards</h2>
+      <ul>
+        <li><b>Who can take part:</b> only wallets with a confirmed GOKE presale purchase can check in or submit social tasks. The site checks the purchase on the server.</li>
+        <li><b>Daily check-in:</b> 10 points once per UTC calendar day. Every seventh consecutive day adds a 100-point streak bonus, for 170 points on that day. A missed day resets the streak.</li>
+        <li><b>Social tasks:</b> 50 points per approved task, limited to one submission per wallet per task. Submissions need manual admin review and are credited once, if approved. Use only accounts and posts you control.</li>
+        <li><b>What points are:</b> campaign records only. They are not tokens, money, securities or a guarantee of payout, and they have no cash value by themselves.</li>
+        <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. An admin may change it. The rate only changes displayed estimates and the payout CSV — the site never transfers tokens automatically. Any payout is manual, subject to review, and not guaranteed.</li>
+        <li><b>Fair use:</b> admins may reject a submission with a reason or freeze a wallet for review. A shared-network flag is a risk signal, not proof of abuse.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="security">
+      <h2>6. Security and access</h2>
+      <ul>
+        <li><b>Wallet signatures:</b> signing in to tasks uses a free wallet signature. It does not send a transaction and never asks for your seed phrase or private key.</li>
+        <li><b>Buyer-gated checks:</b> the server verifies a confirmed purchase before a wallet can check in or submit a task.</li>
+        <li><b>Admin access:</b> the task admin requires a Supabase account with an admin role stored in <code>app_metadata</code> (verified on the server), or an optional long server password. User-editable metadata is never trusted for admin access.</li>
+        <li><b>Public chain data:</b> wallet addresses, balances and transactions are public on BNB Smart Chain. Transactions are final once confirmed.</li>
+        <li><b>Availability:</b> the site may be unavailable, delayed or show inaccurate data if a node, RPC provider or hosting provider fails.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="risks">
+      <h2>7. Risks and important notes</h2>
+      <ul>
+        <li><b>Market risk:</b> crypto assets are volatile. You could lose the entire amount you pay. Liquidity, a market price, resale and returns are not guaranteed.</li>
+        <li><b>Smart contract risk:</b> smart contracts can contain bugs or be exploited. The contracts have not been independently audited.</li>
+        <li><b>Regulatory risk:</b> eligibility depends on local law. Make sure buying or using GOKE is allowed where you live.</li>
+        <li><b>Points risk:</b> points are campaign records with no cash value. Any conversion or payout is discretionary, manual and may be zero.</li>
+        <li><b>No advice:</b> nothing on this site or in this paper is financial, investment, tax or legal advice. Do your own research and never spend money you cannot afford to lose.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="links">
+      <h2>8. Status and important links</h2>
+      <p>This is a pre-deployment edition. The following details are not yet published and will be added only when confirmed:</p>
+      <ul>
+        <li>Presale and LP lock contract addresses</li>
+        <li>Treasury address and batch allocations</li>
+        <li>The exact UTC start time for January 15, 2027</li>
+        <li>Official X and Telegram links (shown on the Tasks page once configured)</li>
+      </ul>
+      <p class="wp-links"><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./lock.html">LP lock</a><a href="./task.html">Tasks</a><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a></p>
+    </section>
+  </div>
+
+  <p class="small muted section-gap">Goke Token · BNB Smart Chain · <a href="./terms.html">Terms and conditions</a></p>
+</main>
+<footer><span>Token <b>GOKE · BEP-20</b></span><span>Supply <b>1,000,000,000</b></span><span>Whitepaper <b>Version 1.0</b></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<script type="module" src="nav.mjs"></script>
+</html>

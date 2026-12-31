@@ -14,6 +14,7 @@ The pages are:
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
 - `/admin.html` — campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export.
 - `/terms.html` — plain-language terms for the presale, tasks, liquidity and lock pages.
+- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, risks and links. The header uses a responsive hamburger menu on mobile and links to the whitepaper on every page.
 
 ## Environment and startup
 
@@ -68,7 +69,7 @@ Set `REWARDS_ORIGIN` in Vercel to that separate HTTPS Node origin, without `/api
 Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these immutable constructor arguments before signing:
 
 - `recipient`: public treasury address for proceeds and non-sale supply.
-- `firstStart`: one future UTC Unix timestamp in seconds for the January 15 opening. Confirm the year and time before deploying.
+- `firstStart`: one future UTC Unix timestamp in seconds for the January 15, 2027 opening. Confirm the exact time before deploying.
 - `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
 
 Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
