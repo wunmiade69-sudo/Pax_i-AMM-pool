@@ -34,7 +34,8 @@ const $ = id => document.getElementById(id)
 const text = (id,value) => $(id).textContent = value
 let signer, pool, wallet, order, previewSeq = 0
 
-const assetClass = name => name === 'USDC' ? 'usdc' : ''
+const assetClass = name => name === 'USDC' ? 'usdc' : name === 'USDT' ? 'usdt' : ''
+const syncQuick = () => $('buyUsdt')?.setAttribute('aria-pressed', String(symbol === 'USDT'))
 
 async function refresh() {
   pool = wallet = undefined
@@ -60,6 +61,7 @@ async function refresh() {
   text('base',fmt(base))
   text('paxi',fmt(paxi))
   text('rate',supply ? `1 GOKE ≈ ${+(Number(base)/Number(paxi)).toPrecision(8)} ${symbol}` : 'Target starting price: $0.001 per GOKE')
+  syncQuick()
   if (!owner) return
   const stable = symbol === 'BNB' ? null : new Contract(baseAddress,erc,provider)
   const [native,tokens,shares,approved,lpApproved,balance,allowed] = await Promise.all([
@@ -83,12 +85,12 @@ async function preview() {
   if (!showConversion) $('usd').value = ''
   text('usdLabel',`Enter the current USD price of 1 ${symbol}`)
 
-  let unit = symbol, unitClass = '', out = 'GOKE', outClass = 'goke', balanceLabel = 'Deposit', otherLabel = 'Matching GOKE deposit'
+  let unit = symbol, unitClass = assetClass(symbol), out = 'GOKE', outClass = 'goke', balanceLabel = 'Deposit', otherLabel = 'Matching GOKE deposit'
   if (mode === 'remove') {
-    unit = 'LP'; balanceLabel = wallet ? `Available: ${fmt(wallet.shares)} LP` : 'Redeem LP'; otherLabel = `Estimated ${symbol} received`; out = symbol; outClass = assetClass(symbol)
+    unit = 'LP'; unitClass = ''; balanceLabel = wallet ? `Available: ${fmt(wallet.shares)} LP` : 'Redeem LP'; otherLabel = `Estimated ${symbol} received`; out = symbol; outClass = assetClass(symbol)
   } else if (mode === 'swap') {
     if (side === 'buy') {
-      unit = symbol; balanceLabel = wallet ? `Available: ${fmt(wallet.balance)} ${symbol}` : `Spend ${symbol}`; otherLabel = 'You receive (estimated)'; out = 'GOKE'; outClass = 'goke'
+      unit = symbol; unitClass = assetClass(symbol); balanceLabel = wallet ? `Available: ${fmt(wallet.balance)} ${symbol}` : `Spend ${symbol}`; otherLabel = 'You receive (estimated)'; out = 'GOKE'; outClass = 'goke'
     } else {
       unit = 'GOKE'; unitClass = 'goke'; balanceLabel = wallet ? `Available: ${fmt(wallet.tokens)} GOKE` : 'Sell GOKE'; otherLabel = 'You receive (estimated)'; out = symbol; outClass = assetClass(symbol)
     }
@@ -104,6 +106,21 @@ async function preview() {
   if (!saleAddress) {
     action.textContent = 'Awaiting deployment'
     const raw = $('amount').value.trim()
+    if (mode === 'swap') {
+      if (!stable) { text('quote','Stablecoin preview is available for USDC and USDT.'); return }
+      if (!raw) { text('quote',`Target rate: 1 ${symbol} = 1,000 GOKE.`); return }
+      try {
+        const amount = parseEther(raw)
+        if (amount <= 0n) throw Error('Enter an amount greater than zero.')
+        const out = side === 'buy' ? amount * 1000n : amount / 1000n
+        if (out <= 0n) throw Error('Increase the amount.')
+        $('match').value = fmt(out)
+        const rate = side === 'buy' ? `1 ${symbol} = 1,000 GOKE` : `1 GOKE = 0.001 ${symbol}`
+        const received = out * 995n / 1000n
+        text('quote',`${rate}. Estimated receive: ${fmt(received)} ${side === 'buy' ? 'GOKE' : symbol} after 0.5% slippage.`)
+      } catch (e) { text('quote', e.code ? 'Enter a decimal amount with up to 18 places.' : e.message) }
+      return
+    }
     if (!raw) {
       text('quote', stable ? `1 ${symbol} = 1,000 GOKE, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per GOKE.')
       return
@@ -307,10 +324,7 @@ async function run(task) {
 
 function setMode(next) {
   mode = next
-  $('add').setAttribute('aria-pressed', String(mode === 'add'))
-  $('remove').setAttribute('aria-pressed', String(mode === 'remove'))
-  $('swap').setAttribute('aria-pressed', String(mode === 'swap'))
-  $('swapDir').hidden = mode !== 'swap'
+  syncModes()
   $('amount').value = ''
   $('tx').hidden = true
   text('status','')
@@ -319,12 +333,35 @@ function setMode(next) {
 
 function setSide(next) {
   side = next
-  $('buy').setAttribute('aria-pressed', String(side === 'buy'))
-  $('sell').setAttribute('aria-pressed', String(side === 'sell'))
+  syncModes()
   $('amount').value = ''
   $('tx').hidden = true
   text('status','')
   preview()
+}
+
+function syncModes() {
+  $('add').setAttribute('aria-pressed', String(mode === 'add'))
+  $('remove').setAttribute('aria-pressed', String(mode === 'remove'))
+  $('swap').setAttribute('aria-pressed', String(mode === 'swap'))
+  $('swapDir').hidden = mode !== 'swap'
+  $('buy').setAttribute('aria-pressed', String(side === 'buy'))
+  $('sell').setAttribute('aria-pressed', String(side === 'sell'))
+}
+
+async function setPair(next) {
+  symbol = next
+  $('symbol').value = next
+  $('amount').value = $('match').value = $('usd').value = ''
+  $('tx').hidden = true
+  text('status','')
+  syncQuick()
+  if (saleAddress) return run(refresh)
+  text('heading',`GOKE / ${next}`)
+  text('asset',`${next === 'BNB' ? 'WBNB' : next} ↗`)
+  $('asset').href = `https://bscscan.com/token/${addresses[next]}`
+  text('rate','Target starting price: $0.001 per GOKE')
+  await preview()
 }
 
 document.querySelectorAll('main button, main input, main select').forEach(el => { el.disabled = true })
@@ -338,26 +375,23 @@ $('refresh').onclick = () => run(refresh)
 $('action').onclick = () => run(transact)
 $('amount').oninput = preview
 $('usd').oninput = preview
-$('symbol').onchange = () => {
-  symbol = $('symbol').value
-  $('amount').value = $('match').value = $('usd').value = ''
-  $('tx').hidden = true
-  run(refresh)
+$('symbol').onchange = () => setPair($('symbol').value)
+$('buyUsdt').onclick = async () => {
+  mode = 'swap'
+  side = 'buy'
+  syncModes()
+  await setPair('USDT')
+  if (!saleAddress) {
+    $('amount').value = '10'
+    await preview()
+  }
 }
 
 async function initialize() {
   if (!saleAddress) {
     $('refresh').parentElement.hidden = true
-    for (const id of ['symbol','usd','amount','match']) $(id).disabled = false
+    for (const id of ['add','swap','buy','sell','buyUsdt','symbol','usd','amount','match']) $(id).disabled = false
     pool = {base:0n,paxi:0n,supply:0n}
-    $('symbol').onchange = () => {
-      symbol = $('symbol').value
-      $('usd').value = ''
-      $('amount').value = ''
-      text('heading',`GOKE / ${symbol}`)
-      text('asset',symbol)
-      preview()
-    }
     text('hint','Initial liquidity calculator · Preview')
     text('rate','Target starting price: $0.001 per GOKE')
     $('amount').value = '10'

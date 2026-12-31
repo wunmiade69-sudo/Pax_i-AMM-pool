@@ -57,6 +57,7 @@ contract GokePresale is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     IERC20 public constant USDC = IERC20(0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d);
+    IERC20 public constant USDT = IERC20(0x55d398326f99059fF775485246999027B3197955);
     GokeToken public immutable token;
     address public immutable treasury;
     uint256 public constant GAP = 2 days;
@@ -67,7 +68,7 @@ contract GokePresale is ReentrancyGuard {
     mapping(address => uint256) public eligibleUntil;
     mapping(uint256 => mapping(address => uint256)) public purchased;
     event EligibilityUpdated(address indexed buyer, uint256 expiry);
-    event Purchased(address indexed buyer, uint256 indexed batch, uint256 paid, uint256 fee, uint256 received);
+    event Purchased(address indexed buyer, uint256 indexed batch, address indexed asset, uint256 paid, uint256 fee, uint256 received);
 
     // The treasury records a time-limited off-chain review. Zero revokes access.
     function setEligibility(address buyer, uint256 expiry) external {
@@ -81,7 +82,7 @@ contract GokePresale is ReentrancyGuard {
     /// @param allocations Whole GOKE per batch; stored on chain in base units.
     constructor(address recipient, uint256 firstStart, uint256[3] memory allocations) {
         require(block.chainid == 56, "BSC only");
-        require(recipient != address(0) && recipient != address(this) && recipient != address(USDC), "Invalid treasury");
+        require(recipient != address(0) && recipient != address(this) && recipient != address(USDC) && recipient != address(USDT), "Invalid treasury");
         require(firstStart > block.timestamp, "Start must be in future");
         treasury = recipient;
         times[0] = firstStart;
@@ -103,21 +104,22 @@ contract GokePresale is ReentrancyGuard {
         return 0;
     }
 
-    function buy(uint256 batch, uint256 payment) external nonReentrant {
+    function buy(uint256 batch, uint256 payment, address asset) external nonReentrant {
+        require(asset == address(USDC) || asset == address(USDT), "Unsupported asset");
         require(batch != 0 && batch == activeBatch(), "Batch closed");
         require(block.timestamp < eligibleUntil[msg.sender], "Eligibility required");
         require(payment > 0 && msg.sender != treasury, "Invalid purchase");
-        uint256 amount = payment * 1000; // BSC USDC and GOKE both have 18 decimals.
+        uint256 amount = payment * 1000; // BSC USDC, USDT and GOKE all have 18 decimals.
         require(amount <= caps[batch-1] - sold[batch-1], "Exceeds remaining batch");
         require(purchased[batch][msg.sender] + amount <= caps[batch-1] / 100, "Wallet limit");
         purchased[batch][msg.sender] += amount;
         sold[batch-1] += amount;
         if (batch < 3 && sold[batch-1] == caps[batch-1]) times[batch] = block.timestamp + GAP;
-        // Round up to the smallest USDC unit so splitting orders cannot avoid fees.
+        // Round up to the smallest payment-token unit so splitting orders cannot avoid fees.
         uint256 fee = (payment * 3 + 99) / 100; // 3% of the subtotal
-        USDC.safeTransferFrom(msg.sender, treasury, payment + fee);
+        IERC20(asset).safeTransferFrom(msg.sender, treasury, payment + fee);
         token.transfer(msg.sender, amount);
-        emit Purchased(msg.sender, batch, payment, fee, amount);
+        emit Purchased(msg.sender, batch, asset, payment, fee, amount);
     }
 
 }

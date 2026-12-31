@@ -6,12 +6,12 @@
 
 ## Local preview
 
-With Node 22.12+ on Linux, run `npm ci`, `npm test`, `npm run dev`. `node compile.mjs` writes ABI and bytecode to `contracts.json`. `npm run build` produces the static site in `dist/`, and `npm start` serves the built site plus the rewards API. The tests use local Anvil with a stand-in for BSC USDC. Without a configured sale, the site previews amounts and disables transactions.
+With Node 22.12+ on Linux, run `npm ci`, `npm test`, `npm run dev`. `node compile.mjs` writes ABI and bytecode to `contracts.json`. `npm run build` produces the static site in `dist/`, and `npm start` serves the built site plus the rewards API. The tests use local Anvil with stand-ins for BSC USDC and USDT. Without a configured sale, the site previews amounts and disables transactions.
 
 The pages are:
 
 - `/` — presale calculator, purchase flow and printable receipts.
-- `/liquidity.html` — add/remove PancakeSwap V2 liquidity and swap GOKE via the pool (buy or sell).
+- `/liquidity.html` — add/remove PancakeSwap V2 liquidity and buy or sell GOKE through USDC, USDT and other listed pairs, including a USDT quick-buy control.
 - `/task.html` — daily check-in, streak bonus and social tasks for verified presale buyers.
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
 - `/admin.html` — operator page for campaign links, task point values, conversion rate, submission review, wallet freeze controls and payout CSV export. It is not linked anywhere on the public site; open `/admin.html` directly. The page sends `noindex,nofollow` metadata and Vercel adds an `X-Robots-Tag: noindex, nofollow` header.
@@ -73,7 +73,7 @@ Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these
 
 - `recipient`: public treasury address for proceeds and non-sale supply.
 - `firstStart`: one future UTC Unix timestamp in seconds for the January 15, 2027 opening. Confirm the exact time before deploying.
-- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Batch allocations: **50,000,000 / 100,000,000 / 150,000,000 GOKE** (300,000,000 total), with the remaining 700,000,000 GOKE sent to `recipient` at deployment. At 0.001 USDC per GOKE the maximum subtotals are $50,000 / $100,000 / $150,000 ($300,000 total) before the 3% fee, which is added on top. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
+- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Batch allocations: **50,000,000 / 100,000,000 / 150,000,000 GOKE** (300,000,000 total), with the remaining 700,000,000 GOKE sent to `recipient` at deployment. At 0.001 USDC or USDT per GOKE the maximum subtotals are $50,000 / $100,000 / $150,000 ($300,000 total) before the 3% fee, which is added on top. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. This version's `buy(batch, payment, asset)` and `Purchased` event add the payment asset; use it with the matching UI, receipt parser and buyer verification backend.
 
 Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
 
@@ -81,7 +81,7 @@ Verify the contracts and treasury before setting `VITE_GOKE_PRESALE` and `VITE_G
 
 ## Presale terms
 
-All three batches charge a 3% purchase fee on top of the subtotal, rounded up to the smallest [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d) unit. For 1,000 GOKE, approve 1.03 USDC and buy with a 1 USDC subtotal. The treasury receives the full 1.03 USDC. Gas is separate. The receipt can be printed or retrieved using the purchase transaction hash.
+The presale accepts [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d) or [BSC USDT](https://bscscan.com/token/0x55d398326f99059ff775485246999027b3197955). Call `buy(batch, payment, asset)` with the chosen token address. All three batches charge a 3% purchase fee on top of the subtotal, rounded up to the smallest unit of the payment token. For 1,000 GOKE, approve 1.03 USDC or 1.03 USDT and buy with a 1 USDC or 1 USDT subtotal. The treasury receives the full 1.03 in whichever token you pay. Gas is separate. Receipts record the payment token and can be printed or retrieved using the purchase transaction hash.
 
 Batch allocations are First 50 million GOKE (maximum $50,000 subtotal), Second 100 million GOKE (maximum $100,000 subtotal) and Third 150 million GOKE (maximum $150,000 subtotal) — 300 million GOKE and $300,000 subtotal in total. With the 3% fee added, the maximum total paid across all three batches is $309,000. The Presale page shows these allocations until the contract is configured, then shows the on-chain allocations and sold amounts. GOKE is delivered immediately on purchase.
 

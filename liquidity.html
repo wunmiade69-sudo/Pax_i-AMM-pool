@@ -38,7 +38,10 @@
   <article>
     <nav id="modeTabs"><button id="add" aria-pressed="true">Add</button><button id="remove" aria-pressed="false">Remove</button><button id="swap" aria-pressed="false">Swap</button></nav>
     <nav id="swapDir" hidden><button id="buy" aria-pressed="true">Buy GOKE</button><button id="sell" aria-pressed="false">Sell GOKE</button></nav>
-    <h2>GOKE / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option><option>CAKE</option><option>ETH</option><option>BTCB</option></select></h2>
+    <div class="pair-head">
+      <h2>GOKE / <select id="symbol" aria-label="Pair token"><option value="USDC">USDC</option><option value="USDT">USDT</option><option value="BNB">BNB</option><option value="CAKE">CAKE</option><option value="ETH">ETH</option><option value="BTCB">BTCB</option></select></h2>
+      <button type="button" id="buyUsdt" class="quick-usdt" aria-pressed="false">Buy with USDT</button>
+    </div>
     <p id="hint">PancakeSwap V2 · BSC mainnet</p>
     <small id="wallet"></small>
     <label id="conversion" hidden><small id="usdLabel"></small><span><input id="usd" inputmode="decimal" placeholder="0.0"><b>USD</b></span></label>

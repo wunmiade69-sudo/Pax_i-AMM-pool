@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke · Whitepaper</title>
-<meta name="description" content="Goke whitepaper: Goke means to rise, GOKE token facts, three-batch USDC presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and deployment status.">
+<meta name="description" content="Goke whitepaper: Goke means to rise, GOKE token facts, three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and deployment status.">
 <meta name="theme-color" content="#110e1b">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
@@ -28,7 +28,7 @@
   <section class="page-head">
     <p class="eyebrow">Whitepaper · Version 1.0</p>
     <h1>Goke whitepaper</h1>
-    <p>This paper explains Project Goke, its currency GOKE, the three-batch USDC presale, PancakeSwap V2 liquidity and LP locking, and the buyer-gated community tasks.</p>
+    <p>This paper explains Project Goke, its currency GOKE, the three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP locking, and the buyer-gated community tasks.</p>
     <p class="small muted">Last updated: 31 December 2026 · Pre-deployment edition</p>
   </section>
 
@@ -53,7 +53,7 @@
       <p>The team is working to make Goke’s community airdrop and rewards the best possible for every GOKE purchaser.</p>
       <p>GOKE is a fixed-supply BEP-20 token on BNB Smart Chain (BSC). The project is built around four connected parts:</p>
       <ul>
-        <li><b>Presale:</b> three USDC batches at 0.001 USDC per GOKE, with a 3% fee, wallet caps and treasury-reviewed eligibility.</li>
+        <li><b>Presale:</b> three batches paid in USDC or USDT at 0.001 per GOKE, with a 3% fee, wallet caps and treasury-reviewed eligibility.</li>
         <li><b>Liquidity:</b> GOKE pairs on PancakeSwap V2, with target starting price of $0.001 per GOKE.</li>
         <li><b>LP lock:</b> an optional lock contract for PancakeSwap LP tokens, with a 30-day minimum term and no admin early withdrawal.</li>
         <li><b>Community rewards:</b> buyer-gated daily check-ins, social tasks and campaign points.</li>
@@ -93,10 +93,10 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted">Maximum proceeds are the USDC subtotal before the 3% fee; with the fee, the maximum total paid across all three batches is $309,000.</p>
+      <p class="small muted">Maximum USD proceeds are the stablecoin subtotal before the 3% fee; with the fee, the maximum total paid across all three batches is $309,000. Buyers choose USDC or USDT when purchasing.</p>
       <ul>
-        <li><b>Price:</b> 0.001 USDC per GOKE in all three batches.</li>
-        <li><b>Fee:</b> a 3% fee is added to every purchase, rounded up to the smallest USDC unit. BNB network fees (gas) are separate.</li>
+        <li><b>Price:</b> 0.001 USDC or USDT per GOKE in all three batches. Choose USDC or USDT when buying.</li>
+        <li><b>Fee:</b> a 3% fee is added to every purchase in the same token, rounded up to that token’s smallest unit. BNB network fees (gas) are separate.</li>
         <li><b>Batch 1:</b> planned for <b>January 15, 2027</b>. The exact UTC start time will be shown on the Presale page once the sale is deployed.</li>
         <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. No purchases are possible during the 48-hour breaks, and the final sellout closes the sale. Unsold tokens are not released early.</li>
         <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Orders fill in blockchain order, and an approval does not reserve tokens.</li>
@@ -110,7 +110,7 @@
       <h2>4. Liquidity and LP lock</h2>
       <ul>
         <li><b>Venue:</b> PancakeSwap V2 on BNB Smart Chain.</li>
-        <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding liquidity, removing liquidity and swapping through PancakeSwap V2.</li>
+        <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding, removing and swapping through PancakeSwap V2, including a direct buy-with-USDT shortcut.</li>
         <li><b>Target starting price:</b> $0.001 per GOKE. After launch, price is set by trading on PancakeSwap V2.</li>
         <li><b>Slippage:</b> swaps use a 0.5% slippage limit. Check the quote before signing.</li>
         <li><b>LP lock:</b> locking transfers PancakeSwap V2 LP tokens to the GokeLiquidityLock contract. The minimum term is 30 days, and the unlock time is fixed when the lock is created. Only the wallet that created the lock can withdraw, and only after the unlock time. A permanent lock can never be withdrawn. There is no admin early-withdraw function.</li>

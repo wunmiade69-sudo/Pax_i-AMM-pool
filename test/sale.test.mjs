@@ -27,45 +27,56 @@ test('sellouts trigger 48-hour gaps, immediate delivery and final closure',async
   assert.equal(await token.symbol(),'GOKE')
   assert.equal(await token.totalSupply(),1000000000n*unit)
   assert.equal(await token.balanceOf(sale.target),600000n*unit)
-  // Local-only payment stand-in with the same 18 decimals.
+  assert.equal((await sale.USDC()).toLowerCase(),'0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d')
+  assert.equal((await sale.USDT()).toLowerCase(),'0x55d398326f99059ff775485246999027b3197955')
+  // Local-only payment stand-ins with the same 18 decimals.
   const mock = await deploy(GokeToken)
+  const mockCode = await rpc.getCode(mock.target)
   const usdc = new Contract(await sale.USDC(),GokeToken.abi,buyer)
-  await rpc.send('anvil_setCode',[usdc.target,await rpc.getCode(mock.target)])
+  const usdt = new Contract(await sale.USDT(),GokeToken.abi,buyer)
+  await rpc.send('anvil_setCode',[usdc.target,mockCode])
+  await rpc.send('anvil_setCode',[usdt.target,mockCode])
   const balanceSlot = keccak256(AbiCoder.defaultAbiCoder().encode(['address','uint256'],[buyer.address,0]))
-  await rpc.send('anvil_setStorageAt',[usdc.target,balanceSlot,toBeHex(10n*unit,32)])
-  await assert.rejects(sale.buy.staticCall(1,unit))
+  for (const stable of [usdc,usdt]) await rpc.send('anvil_setStorageAt',[stable.target,balanceSlot,toBeHex(10n*unit,32)])
+  await assert.rejects(sale.buy.staticCall(1,unit,usdc.target))
+  await assert.rejects(sale.buy.staticCall(1,unit,'0x000000000000000000000000000000000000dEaD'),/Unsupported asset/)
   const advance = async time=>{
     await rpc.send('evm_setNextBlockTimestamp',[time])
     await rpc.send('evm_mine',[])
   }
   await advance(start)
-  await assert.rejects(sale.buy.staticCall(1,unit),/Eligibility/)
+  await assert.rejects(sale.buy.staticCall(1,unit,usdc.target),/Eligibility/)
   await assert.rejects(sale.setEligibility.staticCall(buyer.address,start+300),/Treasury/)
   const reviewer = sale.connect(await rpc.getSigner(1))
   await (await reviewer.setEligibility(buyer.address,start+100)).wait()
-  await assert.rejects(sale.buy.staticCall(1,unit))
+  await assert.rejects(sale.buy.staticCall(1,unit,usdc.target))
   const approval = await (await usdc.approve(sale.target,6n*unit)).wait()
-  await assert.rejects(sale.buy.staticCall(1,unit+1n),/Wallet limit/)
+  const usdtApproval = await (await usdt.approve(sale.target,6n*unit)).wait()
+  await assert.rejects(sale.buy.staticCall(1,unit+1n,usdc.target),/Wallet limit/)
+  await assert.rejects(sale.buy.staticCall(1,unit+1n,usdt.target),/Wallet limit/)
   await advance(start+100)
-  await assert.rejects(sale.buy.staticCall(1,unit),/Eligibility/)
+  await assert.rejects(sale.buy.staticCall(1,unit,usdt.target),/Eligibility/)
   await (await reviewer.setEligibility(buyer.address,start+1000000)).wait()
   const soldSlot = BigInt(GokePresale.storageLayout.storage.find(v=>v.label==='sold').slot)
+  const payments = [usdc,usdt,usdc]
+  let usdcTotal = 0n, usdtTotal = 0n
   for (let i=1;i<=3;i++) {
+    const pay = payments[i-1]
     await advance((await rpc.getBlock('latest')).timestamp+200000)
     assert.equal(await sale.activeBatch(),BigInt(i))
     if(i<3) assert.equal(await sale.times(i),0n)
-    await assert.rejects(sale.buy.staticCall(i+1,unit))
+    await assert.rejects(sale.buy.staticCall(i+1,unit,pay.target))
     // Simulate prior buyers, leaving 1,000 GOKE for the last real transaction.
     const slot = soldSlot + BigInt(i-1)
     await rpc.send('anvil_setStorageAt',[sale.target,toBeHex(slot,32),toBeHex(await sale.caps(i-1)-1000n*unit,32)])
-    const tx = await (await sale.buy(i,unit)).wait()
+    const tx = await (await sale.buy(i,unit,pay.target)).wait()
     assert.equal(await sale.activeBatch(),0n)
     const end = (await rpc.getBlock(tx.blockNumber)).timestamp
     if(i<3) {
       const next = end+172800
       assert.equal(await sale.times(i),BigInt(next))
       await advance(next-1)
-      await assert.rejects(sale.buy.staticCall(i+1,unit),/Batch closed/)
+      await assert.rejects(sale.buy.staticCall(i+1,unit,payments[i].target),/Batch closed/)
       await advance(next)
       assert.equal(await sale.activeBatch(),BigInt(i+1))
     }
@@ -73,17 +84,22 @@ test('sellouts trigger 48-hour gaps, immediate delivery and final closure',async
     const [record] = (await purchaseReceipt(rpc,sale.target,tx.hash)).entries
     assert.equal(record.buyer,buyer.address)
     assert.equal(record.batch,i)
+    assert.equal(record.asset,pay.target.toLowerCase())
     assert.equal(record.received,1000n*unit)
     assert.equal(record.paid,unit)
     assert.equal(record.fee,3n*unit/100n)
     assert.equal(record.total,103n*unit/100n)
     await assert.rejects(purchaseReceipt(rpc,sale.target,approval.hash),/No purchase/)
+    await assert.rejects(purchaseReceipt(rpc,sale.target,usdtApproval.hash),/No purchase/)
     await assert.rejects(purchaseReceipt(rpc,token.target,tx.hash),/No purchase/)
     assert.equal(await token.balanceOf(buyer.address),BigInt(i)*1000n*unit)
-    assert.equal(await usdc.balanceOf(treasury),BigInt(i)*103n*unit/100n)
+    if (pay === usdc) usdcTotal += 103n*unit/100n
+    else usdtTotal += 103n*unit/100n
+    assert.equal(await usdc.balanceOf(treasury),usdcTotal)
+    assert.equal(await usdt.balanceOf(treasury),usdtTotal)
   }
   await advance(start+1100000)
-  await assert.rejects(sale.buy.staticCall(3,unit))
+  await assert.rejects(sale.buy.staticCall(3,unit,usdt.target))
   assert.equal(await sale.activeBatch(),0n)
   await (await token.transfer(treasury,unit)).wait()
   assert.equal(await token.balanceOf(buyer.address),2999n*unit)

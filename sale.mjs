@@ -1,17 +1,34 @@
 import {BrowserProvider,Contract,JsonRpcProvider,formatEther,parseEther} from 'ethers'
-import {saleAbi,saleAddress} from './sale-config.mjs'
+import {saleAddress,saleAbi,USDC,USDT,stableSymbol} from './sale-config.mjs'
 import {purchaseFee,purchaseReceipt} from './receipt.mjs'
 import {haptic} from './ui.mjs'
 
 const $ = id=>document.getElementById(id)
-const usdc = '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d'
+const payTokens = {USDC,USDT}
 const paymentAbi = ['function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)']
 const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwork:true})
-let signer, batch, remaining, allowance, order, eligible, walletRoom
+const assetButtons = document.querySelectorAll('#payAssets button')
+let signer, batch, remaining, allowance, order, eligible, walletRoom, payAsset = 'USDC'
+const payToken = () => payTokens[payAsset]
 const presets = document.querySelectorAll('#presets button')
 for (const button of presets) button.onclick = ()=>{
   $('amount').value = button.textContent
   preview()
+}
+for (const button of assetButtons) button.onclick = ()=>switchAsset(button.dataset.asset)
+
+function syncAsset() {
+  for (const button of assetButtons) button.setAttribute('aria-pressed',String(button.dataset.asset === payAsset))
+  const badge = $('paySymbol')
+  if (badge) { badge.textContent = payAsset; badge.className = payAsset.toLowerCase() }
+}
+
+async function switchAsset(next) {
+  if (!payTokens[next] || next === payAsset) return
+  payAsset = next
+  syncAsset()
+  if (saleAddress) await run(refresh)
+  else preview()
 }
 
 function preview() {
@@ -20,14 +37,14 @@ function preview() {
   $('receive').value = ''
   $('fee').textContent = $('total').textContent = '—'
   for (const button of presets) button.setAttribute('aria-pressed',button.textContent === $('amount').value)
-  $('action').textContent = batch || !saleAddress ? 'Enter an amount' : 'Presale not open'
+  $('action').textContent = batch || !saleAddress ? 'Enter an amount' : 'Not open yet'
   try {
     const payment = parseEther($('amount').value)
     if (payment <= 0n) return
     const fee = purchaseFee(payment)
     const total = payment+fee
-    $('fee').textContent = `${formatEther(fee)} USDC`
-    $('total').textContent = `${formatEther(total)} USDC`
+    $('fee').textContent = `${formatEther(fee)} ${payAsset}`
+    $('total').textContent = `${formatEther(total)} ${payAsset}`
     const [whole,fraction] = formatEther(payment*1000n).split('.')
     $('receive').value = BigInt(whole).toLocaleString('en-US') + (fraction==='0' ? '' : `.${fraction}`)
     if (!saleAddress) {
@@ -49,8 +66,8 @@ function preview() {
       return
     }
     const approve = signer && allowance < total
-    $('action').textContent = !signer ? 'Connect wallet' : approve ? `Approve ${formatEther(total)} USDC` : `Buy for ${formatEther(total)} USDC`
-    order = {payment,total,approve,batch}
+    $('action').textContent = !signer ? 'Connect wallet' : approve ? `Approve ${formatEther(total)} ${payAsset}` : `Buy for ${formatEther(total)} ${payAsset}`
+    order = {payment,total,approve,batch,asset:payAsset}
     $('action').disabled = false
   } catch { $('action').textContent = 'Enter a valid decimal amount' }
 }
@@ -58,16 +75,16 @@ function preview() {
 async function refresh() {
   batch = 0
   const sale = new Contract(saleAddress,saleAbi,signer || rpc)
-  const [asset,token,active,dates,caps,sold] = await Promise.all([
-    sale.USDC(),sale.token(),sale.activeBatch(),
+  const [asset,usdtAsset,token,active,dates,caps,sold] = await Promise.all([
+    sale.USDC(),sale.USDT(),sale.token(),sale.activeBatch(),
     Promise.all([0,1,2].map(i=>sale.times(i))),
     Promise.all([0,1,2].map(i=>sale.caps(i))),
     Promise.all([0,1,2].map(i=>sale.sold(i)))])
-  if (asset.toLowerCase() !== usdc) throw Error('Unexpected payment asset.')
+  if (asset.toLowerCase() !== USDC || usdtAsset.toLowerCase() !== USDT) throw Error('Unexpected payment asset.')
   walletRoom = active ? caps[Number(active)-1]/100n : 0n
   if (signer && active) {
     const [approved,expiry,used,block] = await Promise.all([
-      new Contract(usdc,paymentAbi,signer).allowance(signer.address,saleAddress),
+      new Contract(payToken(),paymentAbi,signer).allowance(signer.address,saleAddress),
       sale.eligibleUntil(signer.address),sale.purchased(active,signer.address),signer.provider.getBlock('latest')])
     allowance = approved
     eligible = expiry > BigInt(block.timestamp)
@@ -75,17 +92,18 @@ async function refresh() {
   }
   const next = sold.findIndex((value,i)=>value<caps[i])
   const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,19).replace('T',' ')+' UTC'
-  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
+  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See rules before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
   $('contract').href = `https://bscscan.com/address/${saleAddress}`
   $('token').href = `https://bscscan.com/token/${token}`
   for (let i=0;i<3;i++) {
-    const status = sold[i]===caps[i] ? 'Sold out' : Number(active)===i+1 ? 'Open' : dates[i] ? utc(dates[i]) : `48 hours after Batch ${i} sells out`
+    const scheduled = dates[i] ? utc(dates[i]) : i === 0 ? 'Start date pending' : '48h after prior sellout'
+    const status = sold[i]===caps[i] ? 'Sold out' : Number(active)===i+1 ? 'Open' : scheduled
     $(`batch${i}`).textContent = `${status}\n${formatEther(sold[i])} / ${formatEther(caps[i])} GOKE sold`
   }
   batch = Number(active)
   remaining = batch ? caps[batch-1]-sold[batch-1] : 0n
   $('title').textContent = batch ? `Batch ${batch} · Open` : next<0 ? 'Sold out' : next===0 ? 'Upcoming' : '48-hour break'
-  $('hint').textContent = signer ? `BSC · ${signer.address}` : 'BNB Smart Chain · USDC'
+  $('hint').textContent = signer ? `BSC · ${signer.address}` : 'BNB Smart Chain · USDC / USDT'
 }
 
 async function submit() {
@@ -99,13 +117,13 @@ async function submit() {
     for (const event of ['accountsChanged','chainChanged']) eth.on?.(event,()=>location.reload())
     return refresh()
   }
-  const {payment,total,approve,batch:expected} = order
+  const {payment,total,approve,batch:expected,asset} = order
   const sale = new Contract(saleAddress,saleAbi,signer)
   if ((await signer.provider.getNetwork()).chainId !== 56n || await sale.activeBatch() !== BigInt(expected)) {
     throw Error('Network or batch changed. Refresh before continuing.')
   }
-  const method = approve ? new Contract(usdc,paymentAbi,signer).approve : sale.buy
-  const args = approve ? [saleAddress,total] : [expected,payment]
+  const method = approve ? new Contract(payTokens[asset],paymentAbi,signer).approve : sale.buy
+  const args = approve ? [saleAddress,total] : [expected,payment,payTokens[asset]]
   if (await method.staticCall(...args) === false) throw Error('Approval failed.')
   const tx = await method(...args)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
@@ -142,10 +160,12 @@ async function showReceipt(hash) {
     add('Block',record.height)
     add('Time (UTC)',record.date)
     for (const entry of record.entries) {
+      const paidWith = stableSymbol(entry.asset)
       add(`Batch ${entry.batch} · Buyer`,entry.buyer)
-      add('Subtotal',`${formatEther(entry.paid)} USDC`)
-      add('Fee (3%)',`${formatEther(entry.fee)} USDC`)
-      add('Total before gas',`${formatEther(entry.total)} USDC`)
+      add('Paid with',paidWith)
+      add('Subtotal',`${formatEther(entry.paid)} ${paidWith}`)
+      add('Fee (3%)',`${formatEther(entry.fee)} ${paidWith}`)
+      add('Total before gas',`${formatEther(entry.total)} ${paidWith}`)
       add('Received',`${formatEther(entry.received)} GOKE`)
     }
     $('lookupStatus').textContent = ''
@@ -159,13 +179,13 @@ async function showReceipt(hash) {
 }
 
 async function run(task) {
-  for (const button of presets) button.disabled = true
+  for (const button of [...presets,...assetButtons]) button.disabled = true
   $('action').disabled = $('amount').disabled = $('refresh').disabled = true
   $('status').textContent = ''
   try { await task() }
   catch (e) { $('status').textContent = e.shortMessage || e.message || 'Please refresh.' }
   finally {
-    for (const button of presets) button.disabled = false
+    for (const button of [...presets,...assetButtons]) button.disabled = false
     $('amount').disabled = $('refresh').disabled = false
     preview()
   }
@@ -182,13 +202,14 @@ if (saleAddress) {
   $('mode').hidden = true
   $('quote').hidden = false
   $('links').hidden = false
-  $('batchAllocations').hidden = true
   $('refresh').onclick = ()=>run(refresh)
   $('action').onclick = ()=>run(submit)
   run(refresh)
 } else {
+  syncAsset()
+  $('hint').textContent = 'BNB Smart Chain · USDC / USDT'
   $('action').onclick = ()=>{
-    $('estimate').textContent = `${$('amount').value} USDC + ${$('fee').textContent} fee = ${$('total').textContent} before gas for ${$('receive').value} GOKE.`
+    $('estimate').textContent = `${$('amount').value} ${payAsset} + ${$('fee').textContent} fee = ${$('total').textContent} before gas for ${$('receive').value} GOKE.`
     document.querySelector('dialog').showModal()
   }
 }

@@ -26,57 +26,71 @@
     <img src="./orbit.svg" alt="" width="560" height="252">
     <p class="hero-tag">Goke means to rise</p>
     <h1>GOKE presale</h1>
-    <p class="hero-brand"><b>Project Goke</b> is the main product; <b>GOKE</b> is the project’s own currency. The team is working to make Goke’s community airdrop and rewards the best possible for every GOKE purchaser.</p>
-    <p>All three batches: <b>0.001 USDC</b> per GOKE + 3% fee.</p>
-    <p class="hero-root"><span lang="he">קוּם</span> <i>qûm</i> · biblical Hebrew for “to rise” · Isaiah 60:1</p>
+    <p class="hero-sub"><b>Project Goke</b> is the main product. <b>GOKE</b> is its own currency.</p>
+    <div class="hero-terms" aria-label="Presale terms">
+      <span><b>0.001 USDC</b> or <b>USDT</b> / GOKE</span>
+      <span><b>3%</b> fee</span>
+    </div>
   </section>
   <section class="details">
-    <h2>Batch schedule</h2>
-    <div class="row"><b>Batch 1</b><output id="batch0">January 15, 2027 · Planned</output></div>
-    <div class="row"><b>Batch 2</b><output id="batch1">48 hours after Batch 1 sells out</output></div>
-    <div class="row"><b>Batch 3</b><output id="batch2">48 hours after Batch 2 sells out</output></div>
-    <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
-    <div class="alloc" id="batchAllocations">
-      <h3>Batch allocations</h3>
-      <table class="alloc-table">
-        <thead><tr><th>Batch</th><th>GOKE allocation</th><th>Price</th><th>Maximum proceeds</th></tr></thead>
-        <tbody>
-          <tr><td>First</td><td>50 million</td><td>$0.001</td><td>$50,000</td></tr>
-          <tr><td>Second</td><td>100 million</td><td>$0.001</td><td>$100,000</td></tr>
-          <tr><td>Third</td><td>150 million</td><td>$0.001</td><td>$150,000</td></tr>
-          <tr class="total"><td>Total</td><td>300 million</td><td></td><td>$300,000</td></tr>
-        </tbody>
-      </table>
-      <p class="alloc-note">Maximum proceeds are the subtotal before the 3% fee. GOKE is delivered immediately on purchase.</p>
+    <div class="section-head">
+      <h2>Sale batches</h2>
+      <span>300M GOKE · $300K max</span>
     </div>
-    <details id="rules"><summary>Presale rules</summary>
-      <p>The treasury must approve each wallet after eligibility review. Approval can expire or be revoked.</p>
-      <p>Each wallet may buy up to 1% of each batch, across all purchases. Orders fill in blockchain order. Approval does not reserve tokens. Each batch stays open until sold out. No purchases are possible during the 48-hour breaks.</p>
-      <p>The treasury receives the subtotal and a 3% fee rounded up to the smallest USDC unit. Network fees are separate. The contract has no refund function.</p>
+    <div class="batch-list">
+      <div class="batch-row">
+        <div class="batch-meta"><span>Batch 1</span><b>50M GOKE</b></div>
+        <output id="batch0">Jan 15, 2027 · Planned</output>
+      </div>
+      <div class="batch-row">
+        <div class="batch-meta"><span>Batch 2</span><b>100M GOKE</b></div>
+        <output id="batch1">48h after prior sellout</output>
+      </div>
+      <div class="batch-row">
+        <div class="batch-meta"><span>Batch 3</span><b>150M GOKE</b></div>
+        <output id="batch2">48h after prior sellout</output>
+      </div>
+    </div>
+    <p class="batch-note">Instant delivery.</p>
+    <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
+    <details id="rules"><summary>Rules</summary>
+      <ul>
+        <li>Treasury approval required; it can expire or be revoked and does not reserve tokens.</li>
+        <li>1% of each batch per wallet, across all purchases. Orders fill on-chain.</li>
+        <li>Each batch stays open until sold out. No refunds.</li>
+        <li>Fee added in the same stablecoin, rounded up. BNB gas separate.</li>
+      </ul>
     </details>
-    <details id="receipts"><summary>Find a purchase receipt</summary>
-      <p id="lookupHint">Receipts are available after a confirmed purchase. Estimates and approvals do not generate receipts.</p>
-      <form id="lookup" hidden><label>Purchase transaction hash<input id="hash" required placeholder="0x…"></label><button>Find receipt</button></form>
+    <details id="receipts"><summary>Purchase receipt</summary>
+      <p id="lookupHint">Confirmed transactions only.</p>
+      <form id="lookup" hidden><label>Transaction hash<input id="hash" required placeholder="0x…"></label><button>Look up</button></form>
       <p id="lookupStatus" role="status"></p>
     </details>
   </section>
   <article>
-    <div class="top"><h2 id="title">Presale calculator</h2><small id="mode">Preview</small></div>
-    <p id="hint">Enter a USDC amount to estimate your GOKE.</p>
-    <label><small>Purchase subtotal</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b class="usdc">USDC</b></span></label>
-    <div id="presets" aria-label="USDC presets"><button>10</button><button>50</button><button>100</button><button>500</button></div>
+    <div class="top"><h2 id="title">Buy GOKE</h2><small id="mode">Preview</small></div>
+    <p id="hint"></p>
+    <div class="pay-choice">
+      <small>Pay with</small>
+      <div id="payAssets" role="group" aria-label="Payment token">
+        <button type="button" data-asset="USDC" aria-pressed="true">USDC</button>
+        <button type="button" data-asset="USDT" aria-pressed="false">USDT</button>
+      </div>
+    </div>
+    <label><small>Amount</small><span><input id="amount" inputmode="decimal" placeholder="0.0" value="10"><b id="paySymbol" class="usdc">USDC</b></span></label>
+    <div id="presets" aria-label="Amount presets"><button>10</button><button>50</button><button>100</button><button>500</button></div>
     <label><small>You receive</small><span><input id="receive" readonly><b class="goke">GOKE</b></span></label>
-    <div class="info">Presale fee (3%) <b id="fee">—</b></div>
+    <div class="info">Fee (3%) <b id="fee">—</b></div>
     <div class="info">Total before gas <b id="total" aria-live="polite">—</b></div>
     <p id="quote" hidden></p>
-    <button id="action" disabled>Presale not open</button>
-    <p id="status" role="status">The presale isn’t open yet. No wallet required.</p>
+    <button id="action" disabled>Not open yet</button>
+    <p id="status" role="status">No wallet needed.</p>
     <a hidden id="tx">View transaction ↗</a>
   </article>
 </main>
-<section id="receipt" hidden tabindex="-1"><h2>GOKE presale receipt</h2><p>BNB Smart Chain · Confirmed transaction</p><div id="record"></div><a id="verify">Verify on BscScan ↗</a> <button id="print">Print / Save PDF</button></section>
-<dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>This preview is free. No tokens or funds will be transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
-<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
+<section id="receipt" hidden tabindex="-1"><h2>GOKE receipt</h2><p>BNB Smart Chain · On-chain record</p><div id="record"></div><a id="verify">Verify on BscScan ↗</a> <button id="print">Print / Save PDF</button></section>
+<dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>Nothing is charged or transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
+<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span><a href="./terms.html">Terms</a></span><span><a href="./privacy.html">Privacy</a></span></footer>
 <script type="module" src="nav.mjs"></script>
 <script type="module" src="sale.mjs"></script>
 </html>

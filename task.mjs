@@ -164,7 +164,7 @@ function renderEligibility() {
     card.append(el('p', { class: 'small' }, 'Confirmed presale purchase: ', link))
     return
   }
-  card.append(el('p', { class: 'small muted', text: 'Only confirmed presale buyers can take part. Paste your purchase transaction hash (not the USDC approval).' }))
+  card.append(el('p', { class: 'small muted', text: 'Only confirmed presale buyers can take part. Paste your purchase transaction hash (not a token approval).' }))
   const input = el('input', { id: 'verifyHash', placeholder: '0x…', autocomplete: 'off', spellcheck: 'false' })
   const form = el('form', {
     onsubmit: event => {
