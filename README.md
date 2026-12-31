@@ -12,10 +12,10 @@ The pages are:
 - `/liquidity.html` — add/remove PancakeSwap V2 liquidity and swap GOKE via the pool (buy or sell).
 - `/task.html` — daily check-in, streak bonus and social tasks for verified presale buyers.
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
-- `/admin.html` — campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export.
+- `/admin.html` — operator page for campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export. It is not linked anywhere on the public site; open `/admin.html` directly. The page sends `noindex,nofollow` metadata and Vercel adds an `X-Robots-Tag: noindex, nofollow` header.
 - `/terms.html` — plain-language terms for the presale, tasks, liquidity and lock pages.
 - `/privacy.html` — privacy policy covering wallet sign-in, buyer verification, task records, hashed-IP abuse signals, browser storage, retention and admin auth.
-- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, risks and deployment status. Every page’s header navigation has Presale, Liquidity, Tasks, Lock, Whitepaper and Admin (the Task admin page). Terms and Privacy links live in the footer, except each legal page’s own link. Below 920px the header collapses to a hamburger menu containing the same links.
+- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, project risks and deployment status. Every page’s header navigation has Presale, Liquidity, Tasks, Lock and Whitepaper. Terms and Privacy links live in the footer, except each legal page’s own link. Below 920px the header collapses to a hamburger menu containing the same links.
 
 ## Environment and startup
 

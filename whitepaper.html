@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke Token · Whitepaper</title>
-<meta name="description" content="Goke whitepaper: GOKE token facts, three-batch USDC presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and important risks.">
+<meta name="description" content="Goke whitepaper: GOKE token facts, three-batch USDC presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and deployment status.">
 <meta name="theme-color" content="#110e1b">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
@@ -20,7 +20,6 @@
     <a href="./task.html">Tasks</a>
     <a href="./lock.html">Lock</a>
     <a href="./whitepaper.html" aria-current="page">Whitepaper</a>
-    <a href="./admin.html">Admin</a>
     <div class="nav-foot"><span>BNB Smart Chain</span></div>
   </nav>
   <aside>BNB Smart Chain</aside>
@@ -33,8 +32,6 @@
     <p class="small muted">Last updated: 31 December 2026 · Pre-deployment edition</p>
   </section>
 
-  <p class="notice warn">This document describes the current design and confirmed rules. It is not an offer or a promise of returns. Crypto assets are risky and you could lose the full amount you pay.</p>
-
   <nav class="wp-toc card" aria-label="Whitepaper contents">
     <h2>Contents</h2>
     <ol>
@@ -44,7 +41,7 @@
       <li><a href="#liquidity">Liquidity and LP lock</a></li>
       <li><a href="#tasks">Tasks and community rewards</a></li>
       <li><a href="#security">Security and access</a></li>
-      <li><a href="#risks">Risks and important notes</a></li>
+      <li><a href="#risks">Project risks</a></li>
       <li><a href="#deployment">Deployment status</a></li>
     </ol>
   </nav>
@@ -102,8 +99,8 @@
         <li><b>Batch 1:</b> planned for <b>January 15, 2027</b>. The exact UTC start time will be shown on the Presale page once the sale is deployed.</li>
         <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. No purchases are possible during the 48-hour breaks, and the final sellout closes the sale. Unsold tokens are not released early.</li>
         <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Orders fill in blockchain order, and an approval does not reserve tokens.</li>
-        <li><b>Eligibility:</b> the treasury must approve each wallet after review. Approval can expire or be revoked. It is your responsibility to make sure buying GOKE is lawful where you live.</li>
-        <li><b>Delivery and refunds:</b> GOKE is delivered to your wallet when the purchase confirms. The presale contract has no refund function, and confirmed transactions cannot be undone. Statutory rights that cannot be excluded may still apply.</li>
+        <li><b>Eligibility:</b> the treasury must approve each wallet after review. Approval can expire or be revoked.</li>
+        <li><b>Delivery and refunds:</b> GOKE is delivered to your wallet when the purchase confirms. The presale contract has no refund function, and confirmed transactions cannot be undone.</li>
         <li><b>Receipts:</b> every confirmed purchase can be looked up by transaction hash and printed from the Presale page.</li>
       </ul>
     </section>
@@ -125,8 +122,8 @@
         <li><b>Who can take part:</b> only wallets with a confirmed GOKE presale purchase can check in or submit social tasks. The site checks the purchase on the server.</li>
         <li><b>Daily check-in:</b> 10 points once per UTC calendar day. Every seventh consecutive day adds a 100-point streak bonus, for 170 points on that day. A missed day resets the streak.</li>
         <li><b>Social tasks:</b> 50 points per approved task, limited to one submission per wallet per task. Submissions need manual admin review and are credited once, if approved. Use only accounts and posts you control.</li>
-        <li><b>What points are:</b> campaign records only. They are not tokens, money, securities or a guarantee of payout, and they have no cash value by themselves.</li>
-        <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. An admin may change it. The rate only changes displayed estimates and the payout CSV — the site never transfers tokens automatically. Any payout is manual, subject to review, and not guaranteed.</li>
+        <li><b>What points are:</b> campaign records only. They are not tokens or money and have no cash value.</li>
+        <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. An admin may change it. The rate only changes displayed estimates and the payout CSV — the site never transfers tokens automatically. Any payout is manual and subject to review.</li>
         <li><b>Fair use:</b> admins may reject a submission with a reason or freeze a wallet for review. A shared-network flag is a risk signal, not proof of abuse.</li>
       </ul>
     </section>
@@ -143,13 +140,11 @@
     </section>
 
     <section class="card" id="risks">
-      <h2>7. Risks and important notes</h2>
+      <h2>7. Project risks</h2>
       <ul>
-        <li><b>Market risk:</b> crypto assets are volatile. You could lose the entire amount you pay. Liquidity, a market price, resale and returns are not guaranteed.</li>
-        <li><b>Smart contract risk:</b> smart contracts can contain bugs or be exploited. The contracts have not been independently audited.</li>
-        <li><b>Regulatory risk:</b> eligibility depends on local law. Make sure buying or using GOKE is allowed where you live.</li>
-        <li><b>Points risk:</b> points are campaign records with no cash value. Any conversion or payout is discretionary, manual and may be zero.</li>
-        <li><b>No advice:</b> nothing on this site or in this paper is financial, investment, tax or legal advice. Do your own research and never spend money you cannot afford to lose.</li>
+        <li><b>Market:</b> crypto asset prices are volatile, and liquidity or resale depends on trading activity.</li>
+        <li><b>Smart contracts:</b> smart contracts can contain bugs or be exploited. The contracts have not been independently audited.</li>
+        <li><b>Points:</b> points are campaign records with no cash value. Any conversion or payout is manual and may be zero.</li>
       </ul>
     </section>
 

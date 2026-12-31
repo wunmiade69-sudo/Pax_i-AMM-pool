@@ -1,6 +1,8 @@
 @import '@fontsource-variable/manrope';
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html.menu-open,html.menu-open body{overflow:hidden;overscroll-behavior:none}
+html.menu-open body{position:fixed;left:0;right:0;width:100%}
 :root{color-scheme:dark;--gold:#ffce81;--muted:#c2b8d0;--line:#ffffff20;--panel:#241e32;font:500 16px/1.55 'Manrope Variable',sans-serif;color:#faf6ff;background:#110e1b}
 body{margin:auto;min-height:100vh;background:radial-gradient(ellipse at 28% 32%,#38234480,transparent 52%)}
 header,main,footer{margin:auto;width:min(1080px,92%)}
@@ -79,7 +81,7 @@ dialog{width:min(92%,420px)}dialog::backdrop{background:#0d091ccc}dialog p{margi
 footer{padding:24px 0;border-top:1px solid var(--line)}footer b{margin-left:8px}
 @media(max-width:920px){
   .nav-toggle{display:inline-flex}
-  header>nav{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:10px;background:#1b1628;border:1px solid #ffffff2e;border-radius:18px;box-shadow:0 24px 60px #07040fcc;z-index:40}
+  header>nav{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:10px;background:#1b1628;border:1px solid #ffffff2e;border-radius:18px;box-shadow:0 24px 60px #07040fcc;z-index:40;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   header.nav-open>nav{display:flex}
   header>nav>a{padding:13px 16px;border-radius:12px;font-size:15px;color:#e6def2}
   header>nav>a[aria-current=page]{background:#322a44;color:var(--gold)}
