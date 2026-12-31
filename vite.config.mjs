@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => ({
   }],
   build: {
     rollupOptions: {
-      input: ['index.html', 'liquidity.html', 'task.html', 'admin.html', 'lock.html', 'terms.html', 'whitepaper.html']
+      input: ['index.html', 'liquidity.html', 'task.html', 'admin.html', 'lock.html', 'terms.html', 'privacy.html', 'whitepaper.html']
     }
   }
 }))

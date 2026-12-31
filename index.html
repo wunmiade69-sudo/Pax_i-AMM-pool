@@ -17,7 +17,7 @@
     <a href="./task.html">Tasks</a>
     <a href="./lock.html">Lock</a>
     <a href="./whitepaper.html">Whitepaper</a>
-    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
   </nav>
   <aside>BNB Smart Chain</aside>
 </header>
@@ -34,6 +34,19 @@
     <div class="row"><b>Batch 2</b><output id="batch1">48 hours after Batch 1 sells out</output></div>
     <div class="row"><b>Batch 3</b><output id="batch2">48 hours after Batch 2 sells out</output></div>
     <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
+    <div class="alloc" id="batchAllocations">
+      <h3>Batch allocations</h3>
+      <table class="alloc-table">
+        <thead><tr><th>Batch</th><th>GOKE allocation</th><th>Price</th><th>Maximum proceeds</th></tr></thead>
+        <tbody>
+          <tr><td>First</td><td>50 million</td><td>$0.001</td><td>$50,000</td></tr>
+          <tr><td>Second</td><td>100 million</td><td>$0.001</td><td>$100,000</td></tr>
+          <tr><td>Third</td><td>150 million</td><td>$0.001</td><td>$150,000</td></tr>
+          <tr class="total"><td>Total</td><td>300 million</td><td></td><td>$300,000</td></tr>
+        </tbody>
+      </table>
+      <p class="alloc-note">Maximum proceeds are the subtotal before the 3% fee. GOKE is delivered immediately on purchase.</p>
+    </div>
     <details id="rules"><summary>Presale rules and risks</summary>
       <p>The treasury must approve each wallet after eligibility review. Approval can expire or be revoked. Eligibility depends on local law.</p>
       <p>Each wallet may buy up to 1% of each batch, across all purchases. Orders fill in blockchain order. Approval does not reserve tokens. Each batch stays open until sold out. No purchases are possible during the 48-hour breaks.</p>
@@ -62,7 +75,7 @@
 </main>
 <section id="receipt" hidden tabindex="-1"><h2>GOKE presale receipt</h2><p>BNB Smart Chain · Confirmed transaction</p><div id="record"></div><a id="verify">Verify on BscScan ↗</a> <button id="print">Print / Save PDF</button></section>
 <dialog aria-labelledby="summary"><h2 id="summary">Your estimate</h2><p id="estimate"></p><p>This preview is free. No tokens or funds will be transferred.</p><form method="dialog"><button>Back to calculator</button></form></dialog>
-<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span>Whitepaper <a href="./whitepaper.html">Read</a></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<footer><span>Fixed supply <b>1,000,000,000 GOKE</b></span><span>Token standard <b>BEP-20</b></span><span>Transfer tax <b>0%</b></span><span>Whitepaper <a href="./whitepaper.html">Read</a></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
 <script type="module" src="nav.mjs"></script>
 <script type="module" src="sale.mjs"></script>
 </html>

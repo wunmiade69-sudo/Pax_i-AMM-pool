@@ -37,6 +37,14 @@ p,small,.info,output,footer{color:var(--muted)}
 .details h2{font-size:18px;margin-bottom:10px}
 .row{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
 .row b:before{content:'';display:inline-block;width:8px;height:8px;border:1px solid var(--gold);border-radius:50%;margin-right:12px}
+.alloc{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.alloc h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.alloc-table{width:100%;border-collapse:collapse;font-size:13px}
+.alloc-table th{padding:0 0 6px 8px;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:800;text-align:right}
+.alloc-table th:first-child,.alloc-table td:first-child{text-align:left;padding-left:0}
+.alloc-table td{padding:6px 0 6px 8px;text-align:right;color:#faf6ff;font-weight:700;border-top:1px solid var(--line);white-space:nowrap}
+.alloc-table tr.total td{color:var(--gold);border-top-color:#ffce8155}
+.alloc-note{margin-top:8px;font-size:12px;line-height:1.45}
 output{font-size:13px;text-align:right;white-space:pre-line;max-width:73%}
 article,dialog{background:linear-gradient(140deg,#2c253b,var(--panel) 60%);padding:clamp(20px,3vw,36px);border-radius:26px;border:1px solid #ffffff24;box-shadow:0 24px 60px #07040f45}
 article{grid-column:2;grid-row:1/3}

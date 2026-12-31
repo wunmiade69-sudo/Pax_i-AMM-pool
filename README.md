@@ -14,7 +14,8 @@ The pages are:
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
 - `/admin.html` — campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export.
 - `/terms.html` — plain-language terms for the presale, tasks, liquidity and lock pages.
-- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, risks and links. The header uses a responsive hamburger menu on mobile and links to the whitepaper on every page.
+- `/privacy.html` — privacy policy covering wallet sign-in, buyer verification, task records, hashed-IP abuse signals, browser storage, retention and admin auth.
+- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, risks and links. Every page links to the whitepaper, terms and privacy policy in the header/footer. The header uses a responsive hamburger menu on mobile.
 
 ## Environment and startup
 
@@ -70,7 +71,7 @@ Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these
 
 - `recipient`: public treasury address for proceeds and non-sale supply.
 - `firstStart`: one future UTC Unix timestamp in seconds for the January 15, 2027 opening. Confirm the exact time before deploying.
-- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
+- `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Batch allocations: **50,000,000 / 100,000,000 / 150,000,000 GOKE** (300,000,000 total), with the remaining 700,000,000 GOKE sent to `recipient` at deployment. At 0.001 USDC per GOKE the maximum subtotals are $50,000 / $100,000 / $150,000 ($300,000 total) before the 3% fee, which is added on top. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
 
 Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
 
@@ -79,6 +80,8 @@ Verify the contracts and treasury before setting `VITE_GOKE_PRESALE` and `VITE_G
 ## Presale terms
 
 All three batches charge a 3% purchase fee on top of the subtotal, rounded up to the smallest [BSC USDC](https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d) unit. For 1,000 GOKE, approve 1.03 USDC and buy with a 1 USDC subtotal. The treasury receives the full 1.03 USDC. Gas is separate. The receipt can be printed or retrieved using the purchase transaction hash.
+
+Batch allocations are First 50 million GOKE (maximum $50,000 subtotal), Second 100 million GOKE (maximum $100,000 subtotal) and Third 150 million GOKE (maximum $150,000 subtotal) — 300 million GOKE and $300,000 subtotal in total. With the 3% fee added, the maximum total paid across all three batches is $309,000. The Presale page shows these allocations until the contract is configured, then shows the on-chain allocations and sold amounts. GOKE is delivered immediately on purchase.
 
 Each wallet is limited to 1% of each batch. The treasury records off-chain eligibility decisions using `setEligibility(wallet, expiry)` with Unix seconds or zero to revoke. This does not screen buyers automatically or establish compliance in any country. The sale delivers GOKE immediately without automatic refunds, vesting or liquidity provision. The contracts have not been independently audited.
 

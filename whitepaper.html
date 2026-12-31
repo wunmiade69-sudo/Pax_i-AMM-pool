@@ -20,7 +20,7 @@
     <a href="./task.html">Tasks</a>
     <a href="./lock.html">Lock</a>
     <a href="./whitepaper.html" aria-current="page">Whitepaper</a>
-    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
   </nav>
   <aside>BNB Smart Chain</aside>
 </header>
@@ -74,7 +74,7 @@
             <tr><td>Decimals</td><td>18</td></tr>
             <tr><td>Transfer tax</td><td>0%</td></tr>
             <tr><td>Initial supply</td><td>Minted once when the presale contract is deployed; there is no later mint function</td></tr>
-            <tr><td>Allocation</td><td>GOKE reserved for the three sale batches stays in the presale contract. The rest is sent to the treasury address at deployment. Batch sizes will be published before deployment.</td></tr>
+            <tr><td>Allocation</td><td>300,000,000 GOKE reserved for the three sale batches (50,000,000 / 100,000,000 / 150,000,000). The remaining 700,000,000 GOKE is sent to the treasury address at deployment.</td></tr>
           </tbody>
         </table>
       </div>
@@ -82,6 +82,19 @@
 
     <section class="card" id="presale">
       <h2>3. Presale</h2>
+      <p>Batch allocations:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Batch</th><th>GOKE allocation</th><th>Price</th><th>Maximum proceeds</th></tr></thead>
+          <tbody>
+            <tr><td>First</td><td>50 million</td><td>$0.001</td><td>$50,000</td></tr>
+            <tr><td>Second</td><td>100 million</td><td>$0.001</td><td>$100,000</td></tr>
+            <tr><td>Third</td><td>150 million</td><td>$0.001</td><td>$150,000</td></tr>
+            <tr><td>Total</td><td>300 million</td><td></td><td>$300,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Maximum proceeds are the USDC subtotal before the 3% fee; with the fee, the maximum total paid across all three batches is $309,000. Buyers receive their GOKE tokens immediately upon payment.</p>
       <ul>
         <li><b>Price:</b> 0.001 USDC per GOKE in all three batches.</li>
         <li><b>Fee:</b> a 3% fee is added to every purchase, rounded up to the smallest USDC unit. BNB network fees (gas) are separate.</li>
@@ -144,16 +157,15 @@
       <p>This is a pre-deployment edition. The following details are not yet published and will be added only when confirmed:</p>
       <ul>
         <li>Presale and LP lock contract addresses</li>
-        <li>Treasury address and batch allocations</li>
         <li>The exact UTC start time for January 15, 2027</li>
         <li>Official X and Telegram links (shown on the Tasks page once configured)</li>
       </ul>
-      <p class="wp-links"><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./lock.html">LP lock</a><a href="./task.html">Tasks</a><a href="./terms.html">Terms</a><a href="./admin.html">Task admin</a></p>
+      <p class="wp-links"><a href="./">Presale</a><a href="./liquidity.html">Liquidity</a><a href="./lock.html">LP lock</a><a href="./task.html">Tasks</a><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a><a href="./admin.html">Task admin</a></p>
     </section>
   </div>
 
   <p class="small muted section-gap">Goke Token · BNB Smart Chain · <a href="./terms.html">Terms and conditions</a></p>
 </main>
-<footer><span>Token <b>GOKE · BEP-20</b></span><span>Supply <b>1,000,000,000</b></span><span>Whitepaper <b>Version 1.0</b></span><span>Terms <a href="./terms.html">Read</a></span></footer>
+<footer><span>Token <b>GOKE · BEP-20</b></span><span>Supply <b>1,000,000,000</b></span><span>Whitepaper <b>Version 1.0</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
 <script type="module" src="nav.mjs"></script>
 </html>

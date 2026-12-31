@@ -182,6 +182,7 @@ if (saleAddress) {
   $('mode').hidden = true
   $('quote').hidden = false
   $('links').hidden = false
+  $('batchAllocations').hidden = true
   $('refresh').onclick = ()=>run(refresh)
   $('action').onclick = ()=>run(submit)
   run(refresh)
