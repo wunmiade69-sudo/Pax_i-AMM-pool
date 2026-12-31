@@ -1,6 +1,6 @@
 // Keep SQLite on the persistent Node host. Forward only the app's API routes.
 const routes = new Set(['tasks','nonce','session','me','buyer/verify','checkin','task',
-  'admin/session','admin/overview','admin/campaigns','admin/rate','admin/review','admin/freeze','admin/export.csv'])
+  'admin/config','admin/session','admin/overview','admin/campaigns','admin/rate','admin/review','admin/freeze','admin/export.csv'])
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')

@@ -1,6 +1,6 @@
 import { BrowserProvider, Contract, Interface, JsonRpcProvider, ZeroAddress, formatEther, parseEther } from 'ethers'
 import { saleAddress, saleAbi, lockAddress } from './sale-config.mjs'
-import { $, el, errorText, short, utcTime } from './ui.mjs'
+import { $, el, errorText, haptic, short, utcTime } from './ui.mjs'
 
 const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com', 56, { staticNetwork: true })
 const factory = '0xca143ce32fe78f1f7019d7d551a6402fc5350c73'
@@ -206,6 +206,7 @@ async function transactLock() {
     $('tx').hidden = false
     setStatus('Approving LP tokens…')
     await tx.wait()
+    haptic(10)
     setStatus('Approval confirmed. Review the amount and term, then lock your LP tokens.')
     await refresh()
     return
@@ -219,6 +220,7 @@ async function transactLock() {
   $('tx').hidden = false
   setStatus('Review the lock transaction in your wallet, then wait for confirmation.')
   const receipt = await tx.wait()
+  haptic([16, 35, 24])
   let id = null
   for (const log of receipt.logs) {
     if (log.address.toLowerCase() !== lockAddress.toLowerCase()) continue
@@ -300,6 +302,7 @@ async function withdraw(id) {
   $('tx').hidden = false
   setStatus('Waiting for withdrawal confirmation…')
   await tx.wait()
+  haptic([16, 35, 24])
   await refresh()
   await lookup(id)
   setStatus('LP tokens withdrawn to the owner wallet.', tx.hash)

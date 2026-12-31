@@ -22,4 +22,12 @@ test('Vercel forwards authenticated JSON and preserves API status without cachin
   assert.equal(res.code,401)
   assert.equal(res.body.error,'Expired')
   assert.match(res.headers['Cache-Control'],/no-store/)
+
+  const configReq={method:'GET',query:{route:'admin/config'},headers:{}}
+  const configRes={headers:{},setHeader(k,v){this.headers[k]=v},status(code){this.code=code;return this},json(value){this.body=value},end(bytes){this.body=JSON.parse(bytes)}}
+  upstream.mock.mockImplementation(async()=>Response.json({methods:['supabase']}))
+  await handler(configReq,configRes)
+  assert.equal(configRes.code,200)
+  assert.deepEqual(configRes.body.methods,['supabase'])
+  assert.equal(upstream.mock.calls.at(-1).arguments[0],'https://backend.example/api/admin/config')
 })

@@ -1,6 +1,7 @@
 import {BrowserProvider, JsonRpcProvider, Contract, formatEther as fmt, parseEther} from 'ethers'
 import {quote,launchAmount} from './quote.mjs'
 import {saleAddress,saleAbi} from './sale-config.mjs'
+import {haptic} from './ui.mjs'
 
 let token
 const addresses = {
@@ -251,6 +252,7 @@ async function transact() {
     $('tx').hidden = false
     text('status','Waiting for confirmation…')
     await tx.wait()
+    haptic(q.approve ? 10 : [14, 30, 20])
     if (q.approve) {
       text('status','Approval confirmed. Review the quote before continuing.')
     } else {
@@ -285,6 +287,7 @@ async function transact() {
   $('tx').hidden = false
   text('status','Waiting for confirmation…')
   await tx.wait()
+  haptic(q.approve ? 10 : [14, 30, 20])
   if (!q.approve) $('amount').value = ''
   text('status',q.approve ? 'Approval confirmed. Review amounts before continuing.' : 'Liquidity updated.')
   await refresh()

@@ -1,6 +1,7 @@
 import {BrowserProvider,Contract,JsonRpcProvider,formatEther,parseEther} from 'ethers'
 import {saleAbi,saleAddress} from './sale-config.mjs'
 import {purchaseFee,purchaseReceipt} from './receipt.mjs'
+import {haptic} from './ui.mjs'
 
 const $ = id=>document.getElementById(id)
 const usdc = '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d'
@@ -116,6 +117,7 @@ async function submit() {
     $('hash').value = confirmed.hash
     await showReceipt(confirmed.hash)
   }
+  haptic(approve ? 10 : [16, 35, 24])
   $('status').textContent = approve ? 'Approved. Confirm your purchase separately.' : 'Purchase confirmed. GOKE delivered.'
   await refresh()
 }

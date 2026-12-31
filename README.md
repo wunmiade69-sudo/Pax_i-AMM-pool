@@ -13,6 +13,7 @@ The pages are:
 - `/task.html` — daily check-in, streak bonus and social tasks for verified presale buyers.
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
 - `/admin.html` — campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export.
+- `/terms.html` — plain-language terms for the presale, tasks, liquidity and lock pages.
 
 ## Environment and startup
 
@@ -26,28 +27,48 @@ VITE_GOKE_LOCK=0x...
 # Server-side verification and admin access
 # GOKE_PRESALE defaults to VITE_GOKE_PRESALE; override here if needed.
 ADMIN_PASSWORD=at-least-12-characters-long
+# Optional Supabase admin sign-in (server-side only)
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-public-anon-key
+SUPABASE_ADMIN_ROLE=admin
 # Optional: REWARD_SECRET, REWARD_DATA_DIR, BSC_RPC, TRUST_PROXY=1, PORT, HOST
 ```
 
 - `npm run dev` starts Vite and embeds the rewards API middleware. `npm run build && npm start` runs the production server (`server/start.mjs`).
-- Admin access stays disabled until `ADMIN_PASSWORD` has at least 12 characters. There is no default password.
+- Admin access stays disabled until either Supabase admin auth is configured or `ADMIN_PASSWORD` has at least 12 characters. There is no default password or admin role.
 - `REWARD_DATA_DIR` defaults to `data/` (ignored by git). The local SQLite database and a generated `.session-secret` live there.
 - Buyer verification needs a configured presale address. The API reads confirmed `Purchased` events from the presale contract over BSC RPC and matches the signed-in wallet. Without a configured sale address, `/api/buyer/verify` returns `503` and tasks remain locked.
+
+## Supabase admin role
+
+Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` on the Node rewards host to enable Supabase admin sign-in. Use only the public anon key; never put the service role key in the website or in server environment variables used by the app.
+
+1. Create an admin user in Supabase Authentication.
+2. Set that user's **app metadata** role, not user metadata:
+   ```json
+   { "role": "admin" }
+   ```
+   In the dashboard this is the user's raw app metadata; via the Supabase Admin API it is `app_metadata`. An `app_metadata.roles` array containing the role is also accepted.
+3. Set `SUPABASE_ADMIN_ROLE` if you want a role name other than `admin`, then restart the Node host.
+4. The admin page asks for the Supabase email and password. The server signs in through Supabase and checks the role before issuing access. Every admin API request validates the Supabase access token with `/auth/v1/user` and re-checks `app_metadata.role`. `user_metadata` and Supabase's default `user.role` (`authenticated`) are ignored.
+5. Supabase access tokens expire on the project's token lifetime; sign in again when prompted. If `ADMIN_PASSWORD` is also set, the admin page keeps a collapsed password fallback. Remove `ADMIN_PASSWORD` to force Supabase-only admin access.
+
+If Supabase is not configured, the existing `ADMIN_PASSWORD` sign-in still works. The admin page reads the available methods from `GET /api/admin/config`.
 
 ## Vercel
 
 Import this directory as a Vite project on Vercel (Node 22.12+). Use the assigned `vercel.app` address. `vercel.json` builds `dist/` and routes `/api/*` through `api/rewards.mjs`. Set `VITE_GOKE_PRESALE` and `VITE_GOKE_LOCK` on Vercel once deployed, then rebuild.
 
-Run `npm ci`, `npm run build`, then `npm start` on a persistent Node host behind HTTPS. Keep `REWARD_DATA_DIR` on a durable volume. Set `SITE_ORIGIN` to the exact Vercel site origin, `GOKE_PRESALE` to the same sale address, and configure `ADMIN_PASSWORD` and a stable random `REWARD_SECRET` (32+ characters) there. Enable `TRUST_PROXY=1` only behind a trusted proxy that validates forwarded IPs.
+Run `npm ci`, `npm run build`, then `npm start` on a persistent Node host behind HTTPS. Keep `REWARD_DATA_DIR` on a durable volume. Set `SITE_ORIGIN` to the exact Vercel site origin, `GOKE_PRESALE` to the same sale address, and configure Supabase admin auth or `ADMIN_PASSWORD`, plus a stable random `REWARD_SECRET` (32+ characters) there. Enable `TRUST_PROXY=1` only behind a trusted proxy that validates forwarded IPs.
 
-Set `REWARDS_ORIGIN` in Vercel to that separate HTTPS Node origin, without `/api`, and redeploy. Without it the API returns 503. Never use ephemeral Vercel function storage for the database. Keep previews separate from live rewards data.
+Set `REWARDS_ORIGIN` in Vercel to that separate HTTPS Node origin, without `/api`, and redeploy. Without it the API returns 503. Supabase admin environment variables belong on the Node host, not in the Vercel static project. Never use ephemeral Vercel function storage for the database. Keep previews separate from live rewards data.
 
 ## Deployment parameters
 
 Deploy **GokePresale** once on chain 56, not GokeToken separately. Confirm these immutable constructor arguments before signing:
 
 - `recipient`: public treasury address for proceeds and non-sale supply.
-- `firstStart`: one future UTC Unix timestamp in seconds for the January 1 opening. Confirm the year and time before deploying.
+- `firstStart`: one future UTC Unix timestamp in seconds for the January 15 opening. Confirm the year and time before deploying.
 - `allocations`: three positive whole GOKE amounts totaling at most 1 billion. Each batch stays open indefinitely until fully sold. The final purchase schedules the next opening exactly 172,800 seconds later, with no admin action. Batch 3 sellout ends the sale. There is no early release of unsold tokens. Use this contract version with the updated UI.
 
 Deploy **GokeLiquidityLock** separately and set `VITE_GOKE_LOCK` to its address. The lock contract is independent of GOKE and accepts any ERC-20 LP token. Minimum lock term is 30 days. Passing `type(uint64).max` as `unlockAt` makes a permanent lock. There is no admin early-withdraw path; only the original owner can withdraw after the unlock time.
@@ -87,4 +108,4 @@ Each wallet is limited to 1% of each batch. The treasury records off-chain eligi
 
 ## Tests
 
-`npm test` runs the presale, quote, LP lock, rewards and HTTP API suites. The lock test deploys the compiled contracts to local Anvil and verifies minimum-term enforcement, owner-only withdrawal and redemption after unlock. `node --test test/rewards.test.mjs test/api.test.mjs` is a faster subset that uses the experimental `node:sqlite` module.
+`npm test` runs the presale, quote, LP lock, rewards, Supabase admin, HTTP API and Vercel forwarding suites. The lock test deploys the compiled contracts to local Anvil and verifies minimum-term enforcement, owner-only withdrawal and redemption after unlock. `node --test test/rewards.test.mjs test/api.test.mjs test/supabase.test.mjs` is a faster subset that uses the experimental `node:sqlite` module.

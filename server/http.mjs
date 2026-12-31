@@ -33,8 +33,9 @@ function sameSecret(given, expected) {
   return timingSafeEqual(a, b)
 }
 
-export function createApi({ rewards, adminPassword, trustProxy = false, verifyBuyer, siteOrigin }) {
-  const adminReady = typeof adminPassword === 'string' && adminPassword.length >= 12
+export function createApi({ rewards, adminPassword, trustProxy = false, verifyBuyer, siteOrigin, supabaseAdmin }) {
+  const passwordReady = typeof adminPassword === 'string' && adminPassword.length >= 12
+  const adminReady = passwordReady || !!supabaseAdmin
   const buckets = new Map()
   function limited(key, max, windowMs) {
     const at = Date.now()
@@ -56,9 +57,17 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
     if (!wallet) throw new HttpError(401, 'Wallet session expired. Sign in again.')
     return wallet
   }
-  function adminAuth(req) {
-    if (!adminReady) throw new HttpError(503, 'Admin access is disabled. Set ADMIN_PASSWORD (at least 12 characters) and restart.')
-    if (rewards.verifyToken(bearer(req), 'admin') !== 'operator') throw new HttpError(401, 'Admin session expired. Sign in again.')
+  async function adminAuth(req) {
+    if (!adminReady) throw new HttpError(503, 'Admin access is disabled. Configure Supabase admin auth or set ADMIN_PASSWORD (at least 12 characters) and restart.')
+    const token = bearer(req)
+    if (!token) throw new HttpError(401, 'Admin session expired. Sign in again.')
+    if (passwordReady && rewards.verifyToken(token, 'admin') === 'operator') return
+    if (supabaseAdmin) {
+      const result = await supabaseAdmin.verify(token)
+      if (result.ok) return
+      if (result.reason === 'forbidden') throw new HttpError(403, 'This account does not have admin access.')
+    }
+    throw new HttpError(401, 'Admin session expired. Sign in again.')
   }
 
   return async function api(req, res, next) {
@@ -117,15 +126,28 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
         rewards.noteNetwork(wallet, ip)
         return send(res, 200, { task: rewards.submitTask(wallet, await readJson(req)), view: rewards.view(wallet), tasks: rewards.tasksFor(wallet) })
       }
+      if (route === 'GET /api/admin/config') {
+        limited(`admin-config:${ip}`, 60, 300000)
+        const methods = []
+        if (supabaseAdmin) methods.push('supabase')
+        if (passwordReady) methods.push('password')
+        return send(res, 200, { methods })
+      }
       if (route === 'POST /api/admin/session') {
         limited(`admin:${ip}`, 8, 900000)
-        if (!adminReady) throw new HttpError(503, 'Set ADMIN_PASSWORD (at least 12 characters) and restart to enable admin.')
-        const { password } = await readJson(req)
-        if (!sameSecret(password || '', adminPassword)) throw new HttpError(401, 'Incorrect admin password.')
-        return send(res, 200, { token: rewards.token('admin', 'operator', 28800000) })
+        if (!adminReady) throw new HttpError(503, 'Admin access is disabled. Configure Supabase admin auth or set ADMIN_PASSWORD (at least 12 characters) and restart.')
+        const input = await readJson(req)
+        if (input.email !== undefined) {
+          if (!supabaseAdmin) throw new HttpError(400, 'Supabase sign-in is not enabled.')
+          return send(res, 200, await supabaseAdmin.signIn(input.email, input.password))
+        }
+        if (!passwordReady) throw new HttpError(400, 'Password sign-in is not enabled. Use Supabase sign-in.')
+        if (!sameSecret(input.password || '', adminPassword)) throw new HttpError(401, 'Incorrect admin password.')
+        return send(res, 200, { token: rewards.token('admin', 'operator', 28800000), method: 'password' })
       }
       if (path.startsWith('/api/admin/')) {
-        adminAuth(req)
+        limited(`admin-auth:${ip}`, 240, 60000)
+        await adminAuth(req)
         limited(`admin-action:${ip}`, 120, 60000)
         if (route === 'GET /api/admin/overview') return send(res, 200, { ...rewards.overview(), catalog: rewards.catalog(), points: POINTS })
         if (route === 'PATCH /api/admin/campaigns') return send(res, 200, rewards.updateCampaigns(await readJson(req)))

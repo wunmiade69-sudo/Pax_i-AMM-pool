@@ -23,7 +23,7 @@ main.wide{display:block;padding:clamp(28px,5vh,56px) 0}
 .notice.warn{border-color:#ffce8155;background:#2a2118;color:#ffe0b3}
 .notice.bad{border-color:#ff7a8a55;background:#2c1a20;color:#ffc2c9}
 .notice.ok{border-color:#6fe0a955;background:#152a23;color:#b7f2d4}
-#notice{margin:0 0 18px}
+#notice{margin:12px 0 18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:800;background:#393047;color:#faf6ff;text-align:center;text-decoration:none}
 .btn.gold{background:linear-gradient(105deg,#ffe3a4,#ffc46b);color:#311d11}
 .btn.small{min-height:36px;padding:7px 12px;font-size:13px;border-radius:10px}
@@ -49,9 +49,37 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .stat{background:#171320;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
 .stat small{display:block;font-size:12px;color:var(--muted)}
 .stat b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
-.task-item{border:1px solid var(--line);border-radius:16px;padding:16px;background:#171320;margin-top:12px}
+.task-page{max-width:900px}
+.task-page .page-head{margin-bottom:18px}
+.points-card{background:linear-gradient(140deg,#332742,var(--panel) 62%)}
+.points-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.points-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:800}
+.points-value{display:block;font-size:clamp(42px,7vw,58px);line-height:1;letter-spacing:-.05em;font-weight:800;color:#fff3d6;margin-top:4px}
+.points-value.bump{animation:points-bump .5s ease}
+@keyframes points-bump{0%{transform:scale(1)}35%{transform:scale(1.09);color:var(--gold)}100%{transform:scale(1)}}
+.points-meta{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.points-meta b{color:#faf6ff}
+.points-account{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.points-hint{margin-top:12px}
+.points-cta{max-width:340px}
+.points-card .notice{margin-top:12px}
+.task-stack{display:grid;gap:18px;margin-top:18px}
+.compact-card .card-head{margin-bottom:6px}
+.card-sub{margin:4px 0 0}
+.task-list{display:grid;gap:10px;margin-top:12px}
+.task-item{border:1px solid var(--line);border-radius:16px;padding:0;background:#171320;overflow:hidden}
 .task-item.done{border-color:#6fe0a955}
 .task-item.rejected{border-color:#ff7a8a55}
+.task-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;list-style:none;font-weight:700}
+.task-summary::-webkit-details-marker{display:none}
+.task-summary:hover{background:#1c1727}
+.task-item[open]>.task-summary{border-bottom:1px solid var(--line);background:#1c1727}
+.task-title{flex:1;min-width:140px}
+.task-summary-side{display:inline-flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:wrap}
+.task-tags{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.task-chevron{flex:none;color:var(--muted);font-size:14px;transition:transform .18s ease}
+.task-item[open] .task-chevron{transform:rotate(180deg)}
+.task-body{padding:4px 16px 16px}
 .task-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .task-item p{font-size:13px;margin-top:6px}
 .task-item .field{margin-top:10px}
@@ -80,6 +108,12 @@ details.block p{font-size:13px}
 .guide ul{margin:8px 0 12px 18px;padding:0;font-size:13px;color:var(--muted)}
 .guide li{margin:4px 0}
 .guide li b{color:#faf6ff}
+.terms{max-width:880px}
+.terms-grid{display:grid;gap:18px;margin-top:22px}
+.terms .card ul{margin:8px 0 0 18px;padding:0;color:var(--muted);font-size:14px}
+.terms .card li{margin:7px 0}
+.terms .card li b{color:#faf6ff}
+.terms .card h2{font-size:19px}
 label span select{flex:1;min-width:0}
 @media(max-width:820px){
   .task-grid,.admin-grid{grid-template-columns:1fr}
@@ -91,4 +125,9 @@ label span select{flex:1;min-width:0}
   .page-head h1{font-size:32px}
   .inline{flex-direction:column}
   .btn{padding:10px 12px}
+  .points-meta{gap:8px 16px}
+  .points-account{margin-left:0}
+  .points-cta{max-width:none}
+  .task-body{padding:4px 13px 14px}
+  .task-summary{padding:13px}
 }

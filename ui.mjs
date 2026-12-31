@@ -43,6 +43,17 @@ export function utcTime(ms) {
   return new Date(Number(ms)).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
 }
 
+// Short vibration on supported devices. Does nothing on desktop or with reduced motion.
+export function haptic(pattern = 12) {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    return navigator.vibrate(pattern)
+  } catch {
+    return false
+  }
+}
+
 export function notice(message, tone = '') {
   const node = el('p', { class: `notice${tone ? ' ' + tone : ''}`, role: 'status', text: message })
   return node

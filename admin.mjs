@@ -1,10 +1,11 @@
 import { formatEther } from 'ethers'
-import { $, el, errorText, field, short, utcTime } from './ui.mjs'
+import { $, el, errorText, field, haptic, short, utcTime } from './ui.mjs'
 
 const TOKEN_KEY = 'goke_admin_token'
 let token = sessionStorage.getItem(TOKEN_KEY) || ''
 let data = null
 let busy = false
+let authMethods = []
 
 async function api(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {}
@@ -14,7 +15,7 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
   try {
     response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
-    throw new Error('Cannot reach the local admin server. Start the site server and try again.')
+    throw new Error('Cannot reach the admin server. Try again.')
   }
   let payload = null
   try { payload = await response.json() } catch {}
@@ -33,26 +34,25 @@ function setNotice(text, tone = '') {
   node.className = `notice${tone ? ' ' + tone : ''}`
 }
 
-function showLogin(message = '') {
+function showLogin(message = '', tone = 'bad') {
   $('adminPanel').hidden = true
   $('loginPanel').hidden = false
-  if (message) setNotice(message, 'bad')
+  if (message) setNotice(message, tone)
 }
 
-function signOut(message = '') {
+function signOut(message = '', tone = '') {
   token = ''
   data = null
   sessionStorage.removeItem(TOKEN_KEY)
-  showLogin()
-  if (message) setNotice(message, '')
+  showLogin(message, tone)
 }
 
 async function load() {
   try {
     data = await api('/api/admin/overview')
   } catch (error) {
-    if (error.status === 401) {
-      signOut('Admin session expired. Sign in again.')
+    if (error.status === 401 || error.status === 403) {
+      signOut(error.status === 403 ? errorText(error) : 'Admin session expired. Sign in again.', 'bad')
       return
     }
     throw error
@@ -66,19 +66,69 @@ async function run(task) {
   const controls = [...document.querySelectorAll('main button, main input, main select, main textarea')]
   controls.forEach(node => { node.disabled = true })
   try { await task() }
-  catch (error) { setNotice(errorText(error), 'bad') }
+  catch (error) {
+    if (token && (error.status === 401 || error.status === 403)) signOut(errorText(error), 'bad')
+    else setNotice(errorText(error), 'bad')
+  }
   finally {
     busy = false
     controls.forEach(node => { if (node.isConnected) node.disabled = false })
   }
 }
 
-async function signIn(password) {
-  const session = await api('/api/admin/session', { method: 'POST', body: { password }, auth: false })
-  token = session.token
-  sessionStorage.setItem(TOKEN_KEY, token)
-  await load()
-  if (token) setNotice('Signed in.', 'ok')
+function passwordForm() {
+  const password = el('input', { id: 'password', type: 'password', autocomplete: 'current-password', required: true, minlength: 12, placeholder: 'Password' })
+  const form = el('form', {
+    id: 'loginForm',
+    onsubmit: event => {
+      event.preventDefault()
+      run(async () => {
+        const session = await api('/api/admin/session', { method: 'POST', body: { password: password.value }, auth: false })
+        password.value = ''
+        token = session.token
+        sessionStorage.setItem(TOKEN_KEY, token)
+        await load()
+        if (token) { haptic(12); setNotice('Signed in.', 'ok') }
+      })
+    }
+  }, field('Admin password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
+  return form
+}
+
+function supabaseForm() {
+  const email = el('input', { id: 'email', type: 'email', autocomplete: 'username', required: true, placeholder: 'admin@example.com' })
+  const password = el('input', { id: 'supabasePassword', type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Password' })
+  return el('form', {
+    id: 'supabaseForm',
+    onsubmit: event => {
+      event.preventDefault()
+      run(async () => {
+        const session = await api('/api/admin/session', { method: 'POST', body: { email: email.value.trim(), password: password.value }, auth: false })
+        password.value = ''
+        token = session.token
+        sessionStorage.setItem(TOKEN_KEY, token)
+        await load()
+        if (token) { haptic(12); setNotice('Signed in.', 'ok') }
+      })
+    }
+  }, field('Admin email', email), field('Password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
+}
+
+function renderLogin() {
+  const box = $('loginForms')
+  box.replaceChildren()
+  if (!authMethods.length) {
+    box.append(el('p', { class: 'small muted', text: 'Admin access is not configured on the server yet.' }))
+    return
+  }
+  if (authMethods.includes('supabase')) {
+    box.append(supabaseForm())
+    if (authMethods.includes('password')) {
+      box.append(el('details', { class: 'block' }, el('summary', { text: 'Use server password instead' }), passwordForm()))
+    }
+  } else {
+    box.append(passwordForm())
+  }
 }
 
 async function exportCsv() {
@@ -86,7 +136,7 @@ async function exportCsv() {
   try {
     response = await fetch('/api/admin/export.csv', { headers: { Authorization: `Bearer ${token}` } })
   } catch {
-    throw new Error('Cannot reach the local admin server. Try again.')
+    throw new Error('Cannot reach the admin server. Try again.')
   }
   if (!response.ok) {
     let payload = null
@@ -101,6 +151,7 @@ async function exportCsv() {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  haptic(10)
   setNotice('CSV exported.', 'ok')
 }
 
@@ -130,6 +181,7 @@ function renderCampaigns() {
         for (const [key, input] of Object.entries(inputs)) body[key] = input.value.trim()
         await api('/api/admin/campaigns', { method: 'PATCH', body })
         await load()
+        haptic(12)
         setNotice('Links saved.', 'ok')
       })
     }
@@ -154,6 +206,7 @@ function renderRate() {
       run(async () => {
         await api('/api/admin/rate', { method: 'PATCH', body: { rate: input.value.trim() } })
         await load()
+        haptic(12)
         setNotice('Rate saved. No tokens sent.', 'ok')
       })
     }
@@ -220,6 +273,7 @@ function renderReview() {
           run(async () => {
             await api('/api/admin/review', { method: 'POST', body: { id: task.id, decision: 'approve', reason: '' } })
             await load()
+            haptic([14, 30, 20])
             setNotice(`Approved “${definition?.title || task.type}”. Points credited.`, 'ok')
           })
         }
@@ -231,6 +285,7 @@ function renderReview() {
           run(async () => {
             await api('/api/admin/review', { method: 'POST', body: { id: task.id, decision: 'reject', reason: reason.value.trim() } })
             await load()
+            haptic(10)
             setNotice(`Rejected “${definition?.title || task.type}”.`, 'ok')
           })
         }
@@ -261,6 +316,7 @@ function renderWallets() {
         run(async () => {
           await api('/api/admin/freeze', { method: 'POST', body: { wallet: wallet.wallet, frozen: !wallet.frozen } })
           await load()
+          haptic(12)
           setNotice(wallet.frozen ? `Unfroze ${short(wallet.wallet)}.` : `Froze ${short(wallet.wallet)}.`, 'ok')
         })
       }
@@ -317,25 +373,28 @@ function render() {
   renderHistory()
 }
 
-$('loginForm').onsubmit = event => {
-  event.preventDefault()
-  const password = $('password').value
-  run(async () => {
-    await signIn(password)
-    $('password').value = ''
-  })
-}
-$('logout').onclick = () => signOut('Signed out.')
+$('logout').onclick = () => { haptic(8); signOut('Signed out.') }
 $('export').onclick = () => run(exportCsv)
 
-if (token) {
-  load().catch(error => {
-    if (error.status === 401 || error.status === 503) {
-      token = ''
-      sessionStorage.removeItem(TOKEN_KEY)
-      showLogin(errorText(error))
-    } else setNotice(errorText(error), 'bad')
-  })
-} else {
-  showLogin()
+async function init() {
+  try {
+    const config = await api('/api/admin/config', { auth: false })
+    authMethods = Array.isArray(config.methods) ? config.methods : []
+  } catch (error) {
+    setNotice(errorText(error), 'bad')
+  }
+  renderLogin()
+  if (token) {
+    try { await load() }
+    catch (error) {
+      if (error.status === 401 || error.status === 403 || error.status === 503) {
+        token = ''
+        sessionStorage.removeItem(TOKEN_KEY)
+        showLogin(errorText(error))
+      } else setNotice(errorText(error), 'bad')
+    }
+  } else {
+    showLogin()
+  }
 }
+init()

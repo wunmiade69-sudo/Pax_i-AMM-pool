@@ -48,3 +48,43 @@ test('HTTP API enforces sessions, origin checks, admin auth and desired conversi
   assert.match(await csv.text(),new RegExp(wallet.address.toLowerCase()))
   assert.equal((await fetch(url+'/api/admin/export.csv',{headers:{Authorization:'Bearer invalid'}})).status,401)
 })
+
+test('Supabase admin role gates every admin route without a local admin password',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'goke-supabase-http-'))
+  const rewards=new Rewards({dir,secret:'k'.repeat(40),ipSecret:'p'.repeat(40)})
+  const supabaseAdmin={
+    async signIn(email,password){
+      if(email!=='admin@example.com'||password!=='secret-password')throw new HttpError(401,'Incorrect admin email or password.')
+      return {token:'supabase-admin-token',method:'supabase'}
+    },
+    async verify(token){
+      if(token==='supabase-admin-token')return {ok:true,userId:'user-1'}
+      if(token==='supabase-nonadmin-token')return {ok:false,reason:'forbidden'}
+      return {ok:false,reason:'invalid'}
+    }
+  }
+  const api=createApi({rewards,supabaseAdmin})
+  const server=createServer((req,res)=>api(req,res))
+  server.listen(0,'127.0.0.1');await once(server,'listening')
+  t.after(()=>{server.close();rewards.close();rmSync(dir,{recursive:true,force:true})})
+  const url=`http://127.0.0.1:${server.address().port}`
+  const post=(route,data,headers={})=>fetch(url+route,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)})
+
+  const config=await (await fetch(url+'/api/admin/config')).json()
+  assert.deepEqual(config.methods,['supabase'])
+  assert.equal((await post('/api/admin/session',{password:'private-admin-pass'})).status,400)
+  const rejected=await post('/api/admin/session',{email:'admin@example.com',password:'wrong-password'})
+  assert.equal(rejected.status,401)
+  assert.equal((await post('/api/admin/session',{password:'private-admin-pass'})).status,400)
+  const session=await post('/api/admin/session',{email:'admin@example.com',password:'secret-password'})
+  assert.equal(session.status,200)
+  const {token,method}=await session.json()
+  assert.equal(method,'supabase')
+  assert.equal(token,'supabase-admin-token')
+
+  assert.equal((await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer '+token}})).status,200)
+  const forbidden=await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer supabase-nonadmin-token'}})
+  assert.equal(forbidden.status,403)
+  assert.match(await forbidden.text(),/admin access/)
+  assert.equal((await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer invalid-token'}})).status,401)
+})

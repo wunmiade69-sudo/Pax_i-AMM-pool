@@ -16,10 +16,7 @@
   <p id="notice" role="status" hidden></p>
   <section class="card" id="loginPanel" hidden>
     <h2>Sign in</h2>
-    <form id="loginForm">
-      <div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required minlength="12" placeholder="Password"></div>
-      <button class="btn gold block" type="submit">Sign in</button>
-    </form>
+    <div id="loginForms"></div>
   </section>
   <div id="adminPanel" hidden>
     <section class="card">
@@ -36,7 +33,7 @@
         <li><b>Review:</b> manual check of post and account. Approve credits points once; reject needs a reason.</li>
         <li><b>Wallets:</b> freeze blocks check-in, submissions and approval credits. A shared-network flag (more than 5 wallets in 24h) is a risk signal, not proof of abuse.</li>
         <li><b>Payouts:</b> export CSV and pay manually after your own review.</li>
-        <li><b>Access:</b> requires the server <code>ADMIN_PASSWORD</code> (12+ characters). Sessions stay in this browser tab for 8 hours.</li>
+        <li><b>Access:</b> Supabase admin role in <code>app_metadata.role</code> (<code>admin</code>), or server <code>ADMIN_PASSWORD</code> (12+ characters). Supabase sessions follow the access-token lifetime; password sessions last 8 hours in this tab.</li>
       </ul>
     </details>
     <div class="admin-grid">
@@ -48,6 +45,6 @@
     <details class="block section-gap" id="historyBox"><summary>Reviewed submissions</summary><div id="historyList"></div></details>
   </div>
 </main>
-<footer><span>Payouts <b>Manual CSV</b></span><span>Default rate <b>0 / 1,000 pts</b></span><span>Task page <a href="./task.html">Open</a></span></footer>
+<footer><span>Payouts <b>Manual CSV</b></span><span>Default rate <b>0 / 1,000 pts</b></span><span>Terms <a href="./terms.html">Read</a></span></footer>
 <script type="module" src="admin.mjs"></script>
 </html>

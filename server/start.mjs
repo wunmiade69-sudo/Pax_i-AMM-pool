@@ -37,6 +37,7 @@ server.on('error', error => {
 })
 server.listen(port, host, () => {
   console.log(`Goke Token: http://${host}:${port}`)
-  console.log(`Task admin: ${process.env.ADMIN_PASSWORD?.length >= 12 ? 'enabled' : 'disabled (set ADMIN_PASSWORD with at least 12 characters)'}`)
+  const methods = [...(runtime.admin.supabase ? ['supabase'] : []), ...(runtime.admin.password ? ['password'] : [])]
+  console.log(`Task admin: ${methods.length ? `enabled (${methods.join(', ')})` : 'disabled (configure Supabase admin auth or set ADMIN_PASSWORD)'}`)
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => { runtime.rewards.close(); process.exit(0) }))

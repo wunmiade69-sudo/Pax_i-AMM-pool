@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'n
 import { resolve, join } from 'node:path'
 import { Rewards, HttpError } from './rewards.mjs'
 import { createApi } from './http.mjs'
+import { createSupabaseAdmin } from './supabase.mjs'
 import { purchaseReceipt } from '../receipt.mjs'
 import { JsonRpcProvider } from 'ethers'
 
@@ -36,6 +37,16 @@ export function createRuntime(env = process.env, cwd = process.cwd()) {
     }
   }
   const siteOrigin = env.SITE_ORIGIN ? new URL(env.SITE_ORIGIN).origin : undefined
-  const api = createApi({ rewards, adminPassword: env.ADMIN_PASSWORD, trustProxy: env.TRUST_PROXY === '1', verifyBuyer, siteOrigin })
-  return { rewards, api, dir }
+  if (Boolean(env.SUPABASE_URL) !== Boolean(env.SUPABASE_ANON_KEY)) {
+    throw new Error('Set both SUPABASE_URL and SUPABASE_ANON_KEY, or neither.')
+  }
+  const supabaseAdmin = env.SUPABASE_URL
+    ? createSupabaseAdmin({ url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY, role: env.SUPABASE_ADMIN_ROLE || 'admin' })
+    : null
+  const admin = {
+    supabase: !!supabaseAdmin,
+    password: typeof env.ADMIN_PASSWORD === 'string' && env.ADMIN_PASSWORD.length >= 12
+  }
+  const api = createApi({ rewards, adminPassword: env.ADMIN_PASSWORD, trustProxy: env.TRUST_PROXY === '1', verifyBuyer, siteOrigin, supabaseAdmin })
+  return { rewards, api, dir, admin }
 }
