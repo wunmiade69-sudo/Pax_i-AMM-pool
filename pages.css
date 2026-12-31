@@ -119,8 +119,6 @@ details.block p{font-size:13px}
 .whitepaper .card>p b,.whitepaper .card>p a{color:#faf6ff}
 .whitepaper table td:first-child{color:var(--muted)}
 .whitepaper table td{white-space:normal}
-.wp-links{display:flex;gap:8px 16px;flex-wrap:wrap}
-.wp-links a{color:var(--gold);text-underline-offset:3px}
 .terms .card ul{margin:8px 0 0 18px;padding:0;color:var(--muted);font-size:14px}
 .terms .card li{margin:7px 0}
 .terms .card li b{color:#faf6ff}

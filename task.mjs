@@ -186,15 +186,13 @@ function renderDaily() {
   const view = state.wallet
   card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Daily check-in' }), el('span', { class: 'badge warn', text: `+${state.points.checkin} pts` })))
   card.append(el('p', { class: 'small muted', text: `Once per UTC day. Every 7th day in a row adds +${state.points.streak}.` }))
-  if (!view) {
-    card.append(el('p', { class: 'small muted', text: 'Sign in above to check in.' }))
-  } else if (!view.buyer) {
+  if (view && !view.buyer) {
     card.append(el('p', { class: 'small muted', text: 'Locked until your purchase is verified.' }))
-  } else if (view.frozen) {
+  } else if (view?.frozen) {
     card.append(el('p', { class: 'small muted', text: 'Locked while this wallet is frozen.' }))
-  } else if (view.checkedInToday) {
+  } else if (view?.checkedInToday) {
     card.append(el('p', { class: 'small muted', text: `Checked in today. Streak: ${view.streak} day${view.streak === 1 ? '' : 's'}.` }))
-  } else {
+  } else if (view) {
     const remaining = 7 - (view.streak % 7)
     card.append(el('p', { class: 'small muted', text: view.streak ? `Check in today. ${remaining} more day${remaining === 1 ? '' : 's'} to the +${state.points.streak} bonus.` : 'Check in today to start a streak.' }))
   }

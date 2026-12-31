@@ -18,7 +18,8 @@
     <a href="./task.html">Tasks</a>
     <a href="./lock.html" aria-current="page">Lock</a>
     <a href="./whitepaper.html">Whitepaper</a>
-    <div class="nav-foot"><a href="./terms.html">Terms</a><a href="./privacy.html">Privacy</a><a href="./admin.html">Task admin</a><span>BNB Smart Chain</span></div>
+    <a href="./admin.html">Admin</a>
+    <div class="nav-foot"><span>BNB Smart Chain</span></div>
   </nav>
   <aside>BNB Smart Chain</aside>
 </header>
@@ -26,7 +27,7 @@
   <section class="hero">
     <img src="./orbit.svg" alt="" width="560" height="252">
     <h1>Liquidity lock</h1>
-    <p>Lock GOKE pool LP tokens until a fixed date or <b>permanently</b>. No early withdrawal.</p>
+    <p>Lock GOKE pool LP tokens until a fixed date or <b>permanently</b>.</p>
   </section>
   <section class="details">
     <h2>Lock rules</h2>
@@ -36,7 +37,7 @@
     <div class="row"><b>Lock contract</b><output id="lockAddress">Not configured</output></div>
     <div class="row" id="lockLinks" hidden><a id="lockLink" target="_blank" rel="noopener noreferrer">Lock contract on BscScan ↗</a></div>
     <details><summary>How locking works</summary>
-      <p>Locking transfers LP tokens to the lock contract. The unlock timestamp is fixed when the lock is created and cannot be changed by the owner or an admin. There is no admin early-withdraw function.</p>
+      <p>Locking transfers LP tokens to the lock contract. The unlock timestamp is fixed when the lock is created and cannot be changed by the owner or an admin.</p>
       <p>After the unlock time, only the wallet that created the lock can withdraw the LP tokens. A permanent lock sets the unlock time to the maximum value, so withdrawal is impossible.</p>
       <p>This contract locks LP tokens only. It does not protect against impermanent loss, price changes, or issues in the underlying pool. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
     </details>
@@ -56,7 +57,7 @@
     </div>
     <div id="withdrawPanel" hidden>
       <h2>Withdraw a lock</h2>
-      <p class="small muted">Look up a lock ID to check its owner and unlock time. Only the lock owner can withdraw after the unlock date.</p>
+      <p class="small muted">Enter a lock ID to view its owner and unlock time.</p>
       <div class="field">
         <label for="lockId">Lock ID</label>
         <div class="inline"><input id="lockId" inputmode="numeric" placeholder="1" autocomplete="off"><button id="lookup" class="btn" type="button">Look up</button></div>
@@ -66,7 +67,7 @@
     <p id="status" role="status"></p><a id="tx" hidden target="_blank" rel="noopener noreferrer">View transaction ↗</a>
   </article>
 </main>
-<footer><span>LP lock <b>GokeLiquidityLock</b></span><span>Minimum term <b>30 days</b></span><span>Admin early withdraw <b>None</b></span><span>Whitepaper <a href="./whitepaper.html">Read</a></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
+<footer><span>LP lock <b>GokeLiquidityLock</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
 <script type="module" src="nav.mjs"></script>
 <script type="module" src="lock.mjs"></script>
 </html>
