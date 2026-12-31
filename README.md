@@ -12,10 +12,10 @@ The pages are:
 - `/liquidity.html` — add/remove PancakeSwap V2 liquidity and swap GOKE via the pool (buy or sell).
 - `/task.html` — daily check-in, streak bonus and social tasks for verified presale buyers.
 - `/lock.html` — lock PancakeSwap V2 LP tokens until a fixed date or permanently, then withdraw after unlock.
-- `/admin.html` — operator page for campaign links, conversion rate, submission review, wallet freeze controls and payout CSV export. It is not linked anywhere on the public site; open `/admin.html` directly. The page sends `noindex,nofollow` metadata and Vercel adds an `X-Robots-Tag: noindex, nofollow` header.
+- `/admin.html` — operator page for campaign links, task point values, conversion rate, submission review, wallet freeze controls and payout CSV export. It is not linked anywhere on the public site; open `/admin.html` directly. The page sends `noindex,nofollow` metadata and Vercel adds an `X-Robots-Tag: noindex, nofollow` header.
 - `/terms.html` — plain-language terms for the presale, tasks, liquidity and lock pages.
 - `/privacy.html` — privacy policy covering wallet sign-in, buyer verification, task records, hashed-IP abuse signals, browser storage, retention and admin auth.
-- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, project risks and deployment status. Every page’s header navigation has Presale, Liquidity, Tasks, Lock and Whitepaper. Terms and Privacy links live in the footer, except each legal page’s own link. Below 920px the header collapses to a hamburger menu containing the same links.
+- `/whitepaper.html` — project overview, token facts, presale, liquidity, lock, tasks, security and deployment status. Every page’s header navigation has Presale, Liquidity, Tasks, Lock and Whitepaper. Terms and Privacy links live in the footer, except each legal page’s own link. Below 920px the header collapses to a hamburger menu containing the same links.
 
 ## Environment and startup
 
@@ -89,8 +89,9 @@ Each wallet is limited to 1% of each batch. The treasury records off-chain eligi
 
 - **Only verified buyers participate.** A wallet needs a confirmed `Purchased` event from the configured presale contract, matched to the signed-in wallet. Check-in and task endpoints reject all other wallets with HTTP 403, and the task UI locks those controls.
 - Wallet sign-in uses a free EIP-191 signature of a server nonce. The API issues an HMAC-signed Bearer token; there is no cookie, no private key and no gas cost.
-- Daily check-in: 10 points once per UTC day. Every seventh consecutive day adds a 100-point bonus (170 points total on day seven).
-- Social tasks: 50 points each. The catalog covers X follow, like, repost, comment and publish-a-post, plus Telegram join and share. Submissions stay pending until an admin approves them; approval credits points once.
+- Daily check-in: 10 points by default once per UTC day. Every seventh consecutive day adds a 100-point bonus by default (170 points total on day seven). Missed days reset the streak. The Task admin can change the values within fixed limits.
+- Social tasks: 50 points by default each. The catalog covers X follow, like, repost, comment and publish-a-post, plus Telegram join and share. Submissions stay pending until an admin approves them; approval credits points once. The current social task value is editable in the Task admin within fixed limits.
+- The Tasks page reads the current check-in, streak and social point values from the API and shows them dynamically. Changing a value affects future check-ins and approvals only; already credited points are unchanged.
 - Duplicate controls: one submission per task per wallet, one consistent handle per platform per wallet, handle and URL uniqueness across wallets, a short submission cooldown, manual review, admin wallet freeze, hashed-IP shared-network flags after more than five wallets in 24 hours. These flags are risk signals, not proof of abuse.
 - Campaign links (official X profile, latest X post, Telegram group and optional hashtag) are configured in `/admin.html`. Do not use placeholder or unowned accounts. Social checks are manual review, not automated X/Telegram verification.
 - Points conversion defaults to **0 GOKE per 1,000 points**. The admin can change it later. Changing it only updates displayed estimates and the CSV payout file; the app never transfers tokens automatically.

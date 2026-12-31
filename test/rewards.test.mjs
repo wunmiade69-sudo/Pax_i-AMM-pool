@@ -61,6 +61,25 @@ test('daily check-in credits once and awards a seven-day bonus only once', () =>
   assert.equal(store.checkin(other.address).streak, 1)
 })
 
+test('task point values can be changed within limits and apply to future rewards', () => {
+  assert.deepEqual(store.points(), {checkin: 10, social: 50, streak: 100})
+  assert.throws(() => store.setPoints({checkin: '0'}), /between 1 and 1000/)
+  assert.throws(() => store.setPoints({streak: '-5'}), /whole number/)
+  assert.throws(() => store.setPoints({social: '1001'}), /between 1 and 1000/)
+  assert.deepEqual(store.setPoints({checkin: '25', streak: '250', social: '75'}), {checkin: 25, social: 75, streak: 250})
+  store.close()
+  store = setup()
+  assert.deepEqual(store.points(), {checkin: 25, social: 75, streak: 250})
+  store.markBuyer(wallet.address, '0x' + 'ac'.repeat(32), 126)
+  assert.equal(store.checkin(wallet.address).awarded, 25)
+  store.updateCampaigns({xProfile: 'https://x.com/GokeToken'})
+  store.submitTask(wallet.address, {type: 'x-follow', handle: '@GokeToken'})
+  const task = store.tasksFor(wallet.address).find(row => row.type === 'x-follow')
+  store.review(task.id, 'approve')
+  assert.equal(store.view(wallet.address).points, 100)
+  assert.equal(store.catalog()[0].reward, 75)
+})
+
 test('social tasks stay pending, reject duplicate claims and credit only after approval', () => {
   store.markBuyer(wallet.address, '0x' + 'ab'.repeat(32), 123)
   store.markBuyer(other.address, '0x' + 'cd'.repeat(32), 124)

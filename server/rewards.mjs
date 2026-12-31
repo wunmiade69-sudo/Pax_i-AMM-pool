@@ -24,6 +24,11 @@ export const CATALOG = [
   { id: 'telegram-share', platform: 'telegram', title: 'Share a GOKE post on Telegram', instruction: 'Share a campaign post and submit the message link.', field: 'url', target: 'telegram' }
 ]
 export const POINTS = { checkin: 10, social: 50, streak: 100 }
+export const POINT_LIMITS = {
+  checkin: { label: 'Daily check-in points', min: 1, max: 1000 },
+  streak: { label: 'Seven-day streak bonus', min: 0, max: 10000 },
+  social: { label: 'Social task points', min: 1, max: 1000 }
+}
 const COOLDOWN = 2000
 
 function address(value) {
@@ -111,6 +116,7 @@ export class Rewards {
     const init = this.db.prepare('INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)')
     init.run('rate', '0')
     init.run('campaigns', JSON.stringify({ xProfile: '', xPost: '', telegram: '', hashtag: '' }))
+    init.run('task_points', JSON.stringify(POINTS))
   }
 
   setting(key, value) {
@@ -223,6 +229,33 @@ export class Rewards {
     return { rate: rate.toString(), gokeWei: purchaseTotal(points, rate).toString() }
   }
 
+  points() {
+    let stored = null
+    try { stored = JSON.parse(this.setting('task_points')) } catch {}
+    const result = { ...POINTS }
+    for (const [key, limits] of Object.entries(POINT_LIMITS)) {
+      const value = stored?.[key]
+      if (Number.isInteger(value) && value >= limits.min && value <= limits.max) result[key] = value
+    }
+    return result
+  }
+
+  setPoints(input) {
+    const next = this.points()
+    for (const [key, limits] of Object.entries(POINT_LIMITS)) {
+      if (input[key] === undefined) continue
+      const raw = String(input[key]).trim()
+      if (!/^\d+$/.test(raw)) throw new HttpError(400, `${limits.label} must be a whole number.`)
+      const value = Number(raw)
+      if (!Number.isSafeInteger(value) || value < limits.min || value > limits.max) {
+        throw new HttpError(400, `${limits.label} must be between ${limits.min} and ${limits.max}.`)
+      }
+      next[key] = value
+    }
+    this.setting('task_points', JSON.stringify(next))
+    return next
+  }
+
   view(walletInput) {
     const wallet = address(walletInput)
     const row = this.wallet(wallet)
@@ -255,9 +288,10 @@ export class Rewards {
       if (row.last_checkin === today) throw new HttpError(409, 'Already checked in today. Come back tomorrow.')
       const yesterday = this.date(now - DAY)
       if (row.last_checkin && row.last_checkin > today) throw new HttpError(409, 'Check-in date is ahead of the server clock.')
+      const pointsConfig = this.points()
       const streak = row.last_checkin === yesterday ? row.streak + 1 : 1
-      const bonus = streak % 7 === 0 ? POINTS.streak : 0
-      const points = POINTS.checkin + bonus
+      const bonus = streak % 7 === 0 ? pointsConfig.streak : 0
+      const points = pointsConfig.checkin + bonus
       this.credit(wallet, points, 'checkin', `daily:${wallet}:${today}`, bonus ? `Day ${streak} check-in and streak bonus` : `Day ${streak} check-in`)
       this.db.prepare('UPDATE wallets SET last_checkin=?,streak=? WHERE wallet=?').run(today, streak, wallet)
       return { awarded: points, bonus, ...this.view(wallet) }
@@ -266,8 +300,9 @@ export class Rewards {
 
   catalog() {
     const campaigns = this.campaigns()
+    const points = this.points()
     return CATALOG.map(task => ({
-      ...task, reward: POINTS.social, available: !!campaigns[task.target],
+      ...task, reward: points.social, available: !!campaigns[task.target],
       url: task.target === 'xProfile' ? campaigns.xProfile : task.target === 'xPost' ? campaigns.xPost : campaigns.telegram
     }))
   }
@@ -359,11 +394,12 @@ export class Rewards {
       if (task.status !== 'pending') throw new HttpError(409, 'Submission was already reviewed.')
       const definition = CATALOG.find(item => item.id === task.type)
       if (!definition) throw new HttpError(409, 'Unknown task type.')
+      const reward = this.points().social
       if (decision === 'approve') {
         if (this.wallet(task.wallet).frozen) throw new HttpError(409, 'Wallet is frozen. Unfreeze it before approving.')
-        this.credit(task.wallet, POINTS.social, 'social', `social:${task.id}`, definition.title)
+        this.credit(task.wallet, reward, 'social', `social:${task.id}`, definition.title)
       }
-      this.db.prepare('UPDATE tasks SET status=?,reward=?,reason=?,reviewed_at=? WHERE id=?').run(decision === 'approve' ? 'approved' : 'rejected', decision === 'approve' ? POINTS.social : 0, note, this.now(), task.id)
+      this.db.prepare('UPDATE tasks SET status=?,reward=?,reason=?,reviewed_at=? WHERE id=?').run(decision === 'approve' ? 'approved' : 'rejected', decision === 'approve' ? reward : 0, note, this.now(), task.id)
       return this.taskById(task.id)
     })
   }
@@ -385,6 +421,7 @@ export class Rewards {
   overview() {
     return {
       rateWeiPer1000: this.setting('rate'),
+      points: this.points(),
       campaigns: this.campaigns(),
       wallets: this.db.prepare('SELECT w.wallet,w.points,w.streak,w.last_checkin,w.risk,w.frozen,w.created_at,b.tx_hash as purchase_tx,b.block as purchase_block FROM wallets w LEFT JOIN buyers b ON b.wallet=w.wallet ORDER BY w.points DESC, w.created_at DESC').all().map(row => {
         const {rate, gokeWei} = this.convert(row.points)

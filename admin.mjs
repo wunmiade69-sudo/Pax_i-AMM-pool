@@ -194,6 +194,42 @@ function renderCampaigns() {
   card.append(form)
 }
 
+function renderPoints() {
+  const card = $('pointsCard')
+  card.replaceChildren()
+  const points = data.points || {}
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Task points' }), el('span', { class: 'badge neutral', text: 'Admin editable' })))
+  const fields = [
+    ['checkin', 'Daily check-in (1–1,000)', 1, 1000],
+    ['streak', 'Seven-day streak bonus (0–10,000)', 0, 10000],
+    ['social', 'Social task reward (1–1,000)', 1, 1000]
+  ]
+  const inputs = {}
+  const form = el('form', {
+    onsubmit: event => {
+      event.preventDefault()
+      run(async () => {
+        const body = {}
+        for (const [key] of fields) body[key] = inputs[key].value.trim()
+        await api('/api/admin/points', { method: 'PATCH', body })
+        await load()
+        haptic(12)
+        setNotice('Task points saved. Future rewards use the new values.', 'ok')
+      })
+    }
+  })
+  for (const [key, label, min, max] of fields) {
+    inputs[key] = el('input', {
+      id: `points-${key}`, type: 'number', min: String(min), max: String(max), step: '1',
+      inputmode: 'numeric', required: true, value: String(points[key] ?? '')
+    })
+    form.append(field(label, inputs[key]))
+  }
+  form.append(el('p', { class: 'small muted section-gap', text: 'Whole numbers only. Rewards already credited are not changed.' }))
+  form.append(el('button', { class: 'btn gold block', type: 'submit', text: 'Save task points' }))
+  card.append(form)
+}
+
 function renderRate() {
   const card = $('rateCard')
   card.replaceChildren()
@@ -367,6 +403,7 @@ function render() {
   $('adminPanel').hidden = false
   renderOverview()
   renderCampaigns()
+  renderPoints()
   renderRate()
   renderReview()
   renderWallets()

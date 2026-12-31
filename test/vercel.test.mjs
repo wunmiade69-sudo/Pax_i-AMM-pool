@@ -30,4 +30,12 @@ test('Vercel forwards authenticated JSON and preserves API status without cachin
   assert.equal(configRes.code,200)
   assert.deepEqual(configRes.body.methods,['supabase'])
   assert.equal(upstream.mock.calls.at(-1).arguments[0],'https://backend.example/api/admin/config')
+
+  const pointsReq={method:'PATCH',query:{route:'admin/points'},headers:{authorization:'Bearer test','content-type':'application/json'},body:{checkin:'20',streak:'200',social:'75'}}
+  const pointsRes={headers:{},setHeader(k,v){this.headers[k]=v},status(code){this.code=code;return this},json(value){this.body=value},end(bytes){this.body=JSON.parse(bytes)}}
+  upstream.mock.mockImplementation(async()=>Response.json({points:{checkin:20,streak:200,social:75}}))
+  await handler(pointsReq,pointsRes)
+  assert.equal(pointsRes.code,200)
+  assert.deepEqual(pointsRes.body.points,{checkin:20,streak:200,social:75})
+  assert.equal(upstream.mock.calls.at(-1).arguments[0],'https://backend.example/api/admin/points')
 })

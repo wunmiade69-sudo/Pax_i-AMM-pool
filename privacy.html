@@ -44,7 +44,7 @@
         <li><b>Wallet sign-in:</b> your wallet address, a one-time nonce and the signature that proves you control the wallet. The signature does not send a transaction.</li>
         <li><b>Buyer verification:</b> your wallet address, the presale purchase transaction hash, the block number and the verification time.</li>
         <li><b>Points and tasks:</b> your wallet address, point balance, streak, daily check-in records, points ledger, and social task submissions — including handles, submitted post or message links, comment text where a task asks for it, review status, rejection reason, reward and timestamps.</li>
-        <li><b>Network and abuse signals:</b> a keyed HMAC hash of your IP address (the raw IP is not stored in the rewards database), your wallet address and the time. A shared-network flag is added to your wallet when more than five different wallets use the same hashed IP within 24 hours. This flag is a risk signal, not proof of abuse.</li>
+        <li><b>Network and abuse signals:</b> a keyed HMAC hash of your IP address (the raw IP is not stored in the rewards database), your wallet address and the time. A shared-network flag is added to your wallet when more than five different wallets use the same hashed IP within 24 hours. A flagged wallet is reviewed by an admin.</li>
         <li><b>Technical logs:</b> the site and its hosting providers may process standard request logs such as IP address, browser request details, timestamps and error messages for security and operation.</li>
         <li><b>Admin sign-in:</b> if Supabase sign-in is enabled, the admin email and password are sent to Supabase for authentication; the rewards server receives and verifies the Supabase access token and does not store the admin password in the rewards database. If the optional shared-password fallback is enabled, the password is checked on the server and is not stored in your browser.</li>
       </ul>
@@ -76,7 +76,7 @@
     <section class="card" id="sharing">
       <h2>5. Sharing and service providers</h2>
       <ul>
-        <li><b>Campaign admins:</b> authorized admins can see wallet addresses, points, task submissions, handles, submitted links, purchase verification data, risk flags and frozen status.</li>
+        <li><b>Campaign admins:</b> authorized admins can see wallet addresses, points, task submissions, handles, submitted links, purchase verification data, review flags and frozen status.</li>
         <li><b>Hosting and infrastructure:</b> the site is served by Vercel; the rewards service runs on a persistent Node host with a SQLite database; Supabase handles admin authentication when enabled; BNB Smart Chain RPC providers are queried for blockchain data. These providers process data on our behalf to run the service.</li>
         <li><b>Blockchain and RPC providers:</b> BNB Smart Chain is public, so transactions and wallet addresses are visible to anyone. RPC providers receive the queries needed to read the chain.</li>
         <li><b>No sale of data:</b> the site does not sell or rent your information and does not use it for advertising.</li>

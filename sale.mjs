@@ -75,7 +75,7 @@ async function refresh() {
   }
   const next = sold.findIndex((value,i)=>value<caps[i])
   const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,19).replace('T',' ')+' UTC'
-  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules and risks before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
+  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See presale rules before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
   $('contract').href = `https://bscscan.com/address/${saleAddress}`
   $('token').href = `https://bscscan.com/token/${token}`
   for (let i=0;i<3;i++) {

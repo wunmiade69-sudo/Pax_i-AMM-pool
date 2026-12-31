@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { HttpError, POINTS } from './rewards.mjs'
+import { HttpError } from './rewards.mjs'
 
 const MAX_BODY = 12_000
 
@@ -87,7 +87,7 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
         const wallet = rewards.verifyToken(bearer(req), 'user')
         return send(res, 200, {
           wallet: wallet ? { ...rewards.view(wallet), tasks: rewards.tasksFor(wallet) } : null,
-          campaigns: rewards.campaigns(), catalog: rewards.catalog(), points: POINTS
+          campaigns: rewards.campaigns(), catalog: rewards.catalog(), points: rewards.points()
         })
       }
       if (route === 'POST /api/nonce') {
@@ -149,8 +149,9 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
         limited(`admin-auth:${ip}`, 240, 60000)
         await adminAuth(req)
         limited(`admin-action:${ip}`, 120, 60000)
-        if (route === 'GET /api/admin/overview') return send(res, 200, { ...rewards.overview(), catalog: rewards.catalog(), points: POINTS })
+        if (route === 'GET /api/admin/overview') return send(res, 200, { ...rewards.overview(), catalog: rewards.catalog(), points: rewards.points() })
         if (route === 'PATCH /api/admin/campaigns') return send(res, 200, rewards.updateCampaigns(await readJson(req)))
+        if (route === 'PATCH /api/admin/points') return send(res, 200, { points: rewards.setPoints(await readJson(req)) })
         if (route === 'PATCH /api/admin/rate') return send(res, 200, { rateWeiPer1000: rewards.setRate((await readJson(req)).rate) })
         if (route === 'POST /api/admin/review') {
           const { id, decision, reason } = await readJson(req)

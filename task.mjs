@@ -145,7 +145,7 @@ function renderPoints() {
     el('p', { class: 'small muted points-hint', text: conversionText(view) })
   )
   if (view.frozen) card.append(el('p', { class: 'notice bad', text: 'Frozen for review. Check-in and tasks are blocked until an admin unfreezes this wallet.' }))
-  else if (view.risk?.length) card.append(el('p', { class: 'notice', text: 'Review signal: shared network. This is a risk flag, not proof of abuse.' }))
+  else if (view.risk?.length) card.append(el('p', { class: 'notice', text: 'Shared-network flag: an admin will review this wallet.' }))
   if (!view.buyer && !view.frozen) card.append(el('p', { class: 'notice warn', text: 'Verify your presale purchase below to unlock tasks.' }))
 }
 
@@ -219,6 +219,7 @@ function statusMeta(task) {
 function renderSocial() {
   const container = $('taskList')
   container.replaceChildren()
+  $('socialReward').textContent = `+${state.points.social} pts each`
   const view = state.wallet
   const existingByType = new Map((view?.tasks || []).map(task => [task.type, task]))
   if (!view) {

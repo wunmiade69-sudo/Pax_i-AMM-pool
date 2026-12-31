@@ -38,7 +38,7 @@
     <details><summary>How locking works</summary>
       <p>Locking transfers LP tokens to the lock contract. The unlock timestamp is fixed when the lock is created and cannot be changed by the owner or an admin.</p>
       <p>After the unlock time, only the wallet that created the lock can withdraw the LP tokens. A permanent lock sets the unlock time to the maximum value, so withdrawal is impossible.</p>
-      <p>This contract locks LP tokens only. It does not protect against impermanent loss, price changes, or issues in the underlying pool. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
+      <p>This contract locks LP tokens only. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
     </details>
   </section>
   <article>

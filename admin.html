@@ -45,15 +45,17 @@
       <summary>Admin guide</summary>
       <ul>
         <li><b>Campaign links:</b> shown on the task page. Leave blank to disable. Use official accounts only.</li>
+        <li><b>Task points:</b> daily check-in, seven-day streak bonus and social task points are editable within the allowed limits. Changes apply to future check-ins and future approvals.</li>
         <li><b>Reward rate:</b> GOKE per 1,000 points. Default 0. Updates estimates and CSV only — no automatic token transfers.</li>
         <li><b>Review:</b> manual check of post and account. Approve credits points once; reject needs a reason.</li>
-        <li><b>Wallets:</b> freeze blocks check-in, submissions and approval credits. A shared-network flag (more than 5 wallets in 24h) is a risk signal, not proof of abuse.</li>
+        <li><b>Wallets:</b> freeze blocks check-in, submissions and approval credits. More than 5 wallets in 24h on the same network flags a wallet for review.</li>
         <li><b>Payouts:</b> export CSV and pay manually after your own review.</li>
         <li><b>Access:</b> Supabase admin role in <code>app_metadata.role</code> (<code>admin</code>), or server <code>ADMIN_PASSWORD</code> (12+ characters). Supabase sessions follow the access-token lifetime; password sessions last 8 hours in this tab.</li>
       </ul>
     </details>
     <div class="admin-grid">
       <section class="card" id="campaignCard" aria-label="Campaign links"></section>
+      <section class="card" id="pointsCard" aria-label="Task points"></section>
       <section class="card" id="rateCard" aria-label="Reward conversion"></section>
     </div>
     <section class="card section-gap" id="reviewCard" aria-label="Pending submissions"></section>
