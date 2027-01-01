@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke · Whitepaper</title>
-<meta name="description" content="Goke whitepaper: Goke means to rise, GOKE token facts, three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP lock, tasks for verified buyers and launch status.">
+<meta name="description" content="Goke whitepaper: mission, token facts, three-batch USDC and USDT presale, strategic roadmap, vesting plan, PancakeSwap V2 liquidity and LP locking, tasks, security and disclaimer.">
 <meta name="theme-color" content="#110e1b">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
@@ -26,37 +26,42 @@
 </header>
 <main class="wide terms whitepaper">
   <section class="page-head">
-    <p class="eyebrow">Whitepaper · Version 1.0</p>
+    <p class="eyebrow">Whitepaper · Version 1.1</p>
     <h1>Goke whitepaper</h1>
-    <p>This paper explains Project Goke, its currency GOKE, the three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP locking, and community tasks for verified presale buyers.</p>
+    <p>Project Goke’s mission, token facts, three-batch USDC and USDT presale, strategic roadmap, PancakeSwap V2 liquidity and LP locking, community tasks, security and launch status.</p>
     <p class="small muted">Last updated: 1 January 2027</p>
   </section>
 
   <nav class="wp-toc card" aria-label="Whitepaper contents">
     <h2>Contents</h2>
     <ol>
-      <li><a href="#overview">Overview</a></li>
+      <li><a href="#overview">Overview and mission</a></li>
       <li><a href="#token">Token facts</a></li>
       <li><a href="#presale">Presale</a></li>
+      <li><a href="#roadmap">Strategic roadmap</a></li>
+      <li><a href="#phases">Project phases</a></li>
       <li><a href="#liquidity">Liquidity and LP lock</a></li>
       <li><a href="#tasks">Tasks and community rewards</a></li>
       <li><a href="#security">Security and access</a></li>
       <li><a href="#launch">Launch status</a></li>
+      <li><a href="#disclaimer">Disclaimer</a></li>
     </ol>
   </nav>
 
   <div class="terms-grid">
     <section class="card" id="overview">
-      <h2>1. Overview</h2>
+      <h2>1. Overview and mission</h2>
       <p><b>Goke means “to rise.”</b> Project Goke is the main product; Goke Token (GOKE) is the project’s own currency. The name and coin mark carry that meaning: a rising spark and sunrise rays above the GOKE coin, and a bold “G” whose inner bar lifts upward.</p>
       <p>The brand also draws on the biblical Hebrew word <span lang="he">קוּם</span> (<i>qûm</i>), meaning “to rise” or “stand up” — Isaiah 60:1, rendered from the Hebrew: “Rise, shine, for your light has come.”</p>
-      <p>The team is working to make Goke’s community airdrop and rewards the best possible for every GOKE purchaser.</p>
-      <p>GOKE is a fixed-supply BEP-20 token on BNB Smart Chain (BSC). The project is built around four connected parts:</p>
+      <p><b>Mission:</b> Project Goke aims to broaden access to financial opportunity for individuals and students, connect them with a community of experienced professionals, and pair blockchain tools with practical skill development.</p>
+      <p>The project is building a transparent ecosystem that brings financial opportunity, blockchain technology and real-world learning together. The team is working to make Goke’s community airdrop and rewards the best possible for every GOKE purchaser.</p>
+      <p>GOKE is a fixed-supply BEP-20 token on BNB Smart Chain (BSC). The project is built around five connected parts:</p>
       <ul>
         <li><b>Presale:</b> three batches paid in USDC or USDT at 0.001 per GOKE, with a 3% fee, per-wallet caps and wallet review before purchase.</li>
-        <li><b>Liquidity:</b> GOKE pairs on PancakeSwap V2, with target starting price of $0.001 per GOKE.</li>
-        <li><b>LP lock:</b> an optional lock for PancakeSwap LP tokens, with a 30-day minimum term and no early withdrawal.</li>
+        <li><b>Liquidity:</b> GOKE pairs on PancakeSwap V2, with a target starting price of $0.001 per GOKE.</li>
+        <li><b>LP lock:</b> a dedicated lock contract for PancakeSwap LP tokens, with a 30-day minimum term and no early withdrawal.</li>
         <li><b>Community rewards:</b> daily check-ins, social tasks and campaign points for verified presale buyers.</li>
+        <li><b>Roadmap:</b> a phased plan covering presale vesting, DEX launch, centralized exchange expansion, education and the planned proprietary Goke blockchain.</li>
       </ul>
     </section>
 
@@ -101,36 +106,103 @@
         <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. Purchasing pauses during each 48-hour break. The final sellout closes the sale, and unsold tokens are not released early.</li>
         <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Purchases are confirmed in blockchain order, and approval does not reserve GOKE.</li>
         <li><b>Wallet review:</b> the Goke team reviews each wallet before purchase. Approval may be time-limited and may be withdrawn.</li>
-        <li><b>Delivery and finality:</b> GOKE is delivered to your wallet when the purchase confirms. All purchases are final.</li>
+        <li><b>Delivery and finality:</b> GOKE purchases are recorded to a presale vesting schedule that starts at the DEX launch. Tokens unlock gradually — after a 3-month cliff, monthly unlocks release the vested amount, and the buyer claims them on chain. Until vesting is configured, purchases are delivered immediately. All purchases are final.</li>
+        <li><b>Vesting plan:</b> Vesting is implemented in the presale contract. Once configured by the treasury, presale purchases are placed under a smart-contract vesting schedule designed to release tokens gradually, starting at the DEX launch. The indicative structure is a 3-month cliff followed by monthly unlocks. Tokens are claimed by the buyer on chain as they unlock. The final cliff, total vesting period, claim process and DEX launch timestamp will be published before vesting applies.</li>
         <li><b>Receipts:</b> every confirmed purchase can be looked up by transaction hash and printed from the Presale page.</li>
       </ul>
     </section>
 
+    <section class="card" id="roadmap">
+      <h2>4. Strategic roadmap</h2>
+      <p>The roadmap is a strategic outline as of 1 January 2027. Timing is indicative and may shift with development, security review, deployment, market conditions and community growth.</p>
+      <div class="roadmap">
+        <div class="roadmap-item">
+          <span class="badge neutral">Q1 2027</span>
+          <h3>Foundation and launch</h3>
+          <ul>
+            <li>Official launch of Project Goke V1.</li>
+            <li>Deployment of Goke Token on BNB Smart Chain (BSC).</li>
+            <li>Initial reward system and community onboarding.</li>
+            <li>Presale preparation and planned Batch 1 opening on 15 January 2027, subject to final deployment.</li>
+          </ul>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge neutral">Q2 2027</span>
+          <h3>Presale, security and DEX launch</h3>
+          <ul>
+            <li>Official token presale operations and community onboarding.</li>
+            <li><b>Liquidity locking:</b> planned locking of 100% of initial DEX liquidity through the GokeLiquidityLock smart contract to support long-term liquidity security.</li>
+            <li><b>Presale vesting implementation:</b> a smart-contract vesting schedule is implemented in the presale contract and activates at the DEX launch, so presale tokens are released gradually. The indicative structure is a 3-month cliff followed by monthly unlocks; final terms will be published before vesting applies.</li>
+            <li><b>DEX listing:</b> token trading on decentralized exchanges, including PancakeSwap V2.</li>
+            <li>Third rewards distribution and rollout of new platform features.</li>
+          </ul>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge neutral">Q3 2027</span>
+          <h3>Centralized expansion</h3>
+          <ul>
+            <li>Centralized exchange (CEX) listings on Tier-2 or Tier-3 exchanges, contingent on community growth and trading volume. No listing is confirmed until announced.</li>
+            <li>Check-in and task-based reward mechanisms for token holders.</li>
+            <li>Strategic partnerships to support user acquisition.</li>
+          </ul>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge neutral">Q4 2027 – Q2 2028</span>
+          <h3>Ecosystem expansion and innovation</h3>
+          <ul>
+            <li>Expanded global outreach and marketing campaigns.</li>
+            <li>Commencement of development for the proprietary Goke blockchain, planned to transition from BSC after a critical mass of users is acquired.</li>
+            <li>Global student skill-training and financial literacy programs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="phases">
+      <h2>5. Project phases</h2>
+      <h3>Phase 1: Initial launch and BSC token integration</h3>
+      <p>Project Goke V1 goes live with a reward system powered by GOKE on BNB Smart Chain, allowing early users to participate, engage and contribute.</p>
+      <h3>Phase 2: Secure liquidity, presale vesting and DEX launch</h3>
+      <p>Phase 2 adds security and gradual-release mechanisms before and during trading on decentralized exchanges.</p>
+      <ul>
+        <li><b>DEX liquidity locking:</b> 100% of initial DEX liquidity is planned to be locked through the GokeLiquidityLock smart contract, with the initial GOKE pair selected from the supported pairs on the Liquidity page. This is intended to reduce liquidity-withdrawal risk; it does not remove market or smart-contract risk.</li>
+        <li><b>Presale token vesting:</b> presale purchases are placed under a smart-contract vesting schedule implemented in the presale contract, designed to release tokens gradually starting at the DEX launch. The indicative structure is a 3-month cliff followed by monthly unlocks. The final cliff, total vesting period and claim process will be published before vesting applies.</li>
+        <li><b>DEX trading and market stability:</b> staggering presale releases alongside locked liquidity is intended to reduce day-one sell pressure and support orderly trading. Prices remain set by the market and can rise or fall.</li>
+      </ul>
+      <h3>Phase 3: Centralized exchange listing and expansion</h3>
+      <p>Following DEX performance and user growth, the project plans to pursue listings on centralized exchanges, contingent on community growth, trading volume and exchange requirements. Check-in and task-based rewards continue, and once a critical mass of users is acquired, development is planned for a proprietary Goke blockchain.</p>
+      <h3>Phase 4: Global outreach and skill development</h3>
+      <p>Planned platform upgrades and international outreach will focus on expanding access for students in African nations to practical skill training and educational opportunities that connect them with global financial opportunities.</p>
+      <h3>Phase 5: Continuous innovation and proprietary chain</h3>
+      <p>Ongoing ecosystem development and infrastructure upgrades, with a planned transition to the proprietary Goke blockchain, designed to support the growing global community with lower fees and higher speeds. No proprietary-chain launch date is confirmed.</p>
+    </section>
+
     <section class="card" id="liquidity">
-      <h2>4. Liquidity and LP lock</h2>
+      <h2>6. Liquidity and LP lock</h2>
       <ul>
         <li><b>Venue:</b> PancakeSwap V2 on BNB Smart Chain.</li>
         <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding, removing and swapping through PancakeSwap V2, including a Buy with USDT shortcut.</li>
         <li><b>Target starting price:</b> $0.001 per GOKE. After launch, price is set by trading on PancakeSwap V2.</li>
         <li><b>Slippage:</b> swaps use a 0.5% slippage limit. Review the quote before confirming.</li>
         <li><b>LP lock:</b> locking transfers PancakeSwap V2 LP tokens to the GokeLiquidityLock contract. The minimum term is 30 days, and the unlock time is fixed when the lock is created. Only the wallet that created the lock can withdraw, and only after the unlock time. A permanent lock can never be withdrawn. Early withdrawal is not available.</li>
+        <li><b>Liquidity roadmap:</b> Phase 2 plans to lock 100% of initial DEX liquidity through the GokeLiquidityLock contract to support long-term liquidity security.</li>
       </ul>
     </section>
 
     <section class="card" id="tasks">
-      <h2>5. Tasks and community rewards</h2>
+      <h2>7. Tasks and community rewards</h2>
       <ul>
         <li><b>Who can take part:</b> tasks are available to wallets with a confirmed GOKE presale purchase. This is checked securely when you sign in.</li>
         <li><b>Daily check-in:</b> once per UTC calendar day. Every seventh consecutive day adds a streak bonus. A missed day resets the streak.</li>
         <li><b>Social tasks:</b> one submission per wallet per task. Each submission is reviewed by the Goke team and credited once if approved. Use only accounts and posts you control.</li>
         <li><b>Rewards:</b> current daily, streak and social task point values are shown on the Tasks page and can be updated by the Goke team within fixed limits.</li>
         <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. The Goke team may change it. The rate only changes displayed estimates and the payout CSV; payouts are manual and the site does not transfer tokens automatically.</li>
-        <li><b>Review:</b> The Goke team may decline a submission with a review note or pause a wallet while reviewing account activity.</li>
+        <li><b>Review:</b> the Goke team may decline a submission with a review note or pause a wallet while reviewing account activity.</li>
       </ul>
     </section>
 
     <section class="card" id="security">
-      <h2>6. Security and access</h2>
+      <h2>8. Security and access</h2>
       <ul>
         <li><b>Wallet sign-in:</b> signing in to tasks uses a free wallet signature. It does not send a transaction and never asks for your recovery phrase or private key.</li>
         <li><b>Buyer access:</b> tasks are available to wallets with a confirmed GOKE presale purchase.</li>
@@ -140,17 +212,26 @@
     </section>
 
     <section class="card" id="launch">
-      <h2>7. Launch status</h2>
+      <h2>9. Launch status</h2>
       <p>Launch details are being finalized. The following will be published when confirmed:</p>
       <ul>
         <li>Presale and LP lock contract addresses</li>
         <li>The exact UTC start time for January 15, 2027</li>
+        <li>Final vesting terms, the DEX launch timestamp and the claim process, when published</li>
         <li>Official X and Telegram links (will appear on the Tasks page when announced)</li>
+        <li>Any confirmed exchange listings or proprietary-chain milestones</li>
       </ul>
+    </section>
+
+    <section class="card" id="disclaimer">
+      <h2>10. Disclaimer</h2>
+      <p>This whitepaper and roadmap are a strategic outline provided for general information. They are subject to change as the project develops, market conditions shift and new opportunities arise. Forward-looking statements describe plans and objectives, not confirmed outcomes or guarantees.</p>
+      <p>Token listings, vesting implementation, the proprietary Goke blockchain and other roadmap items depend on development, security review, liquidity, regulatory requirements and market conditions. No third-party exchange listing, price outcome or timeline is promised unless separately announced.</p>
+      <p>Cryptocurrency involves significant risk, including loss of value and smart-contract risk. Do your own research (DYOR) before participating. Nothing in this document is financial, legal or tax advice.</p>
     </section>
   </div>
 
 </main>
-<footer><span>Token <b>GOKE · BEP-20</b></span><span>Supply <b>1,000,000,000</b></span><span>Whitepaper <b>Version 1.0</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
+<footer><span>Token <b>GOKE · BEP-20</b></span><span>Supply <b>1,000,000,000</b></span><span>Whitepaper <b>Version 1.1</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>
 <script type="module" src="nav.mjs"></script>
 </html>

@@ -121,6 +121,16 @@ details.block p{font-size:13px}
 .whitepaper .card{scroll-margin-top:16px}
 .whitepaper .card>p{margin-top:8px;color:var(--muted);font-size:14px}
 .whitepaper .card>p b,.whitepaper .card>p a{color:#faf6ff}
+.whitepaper .card h3{margin:18px 0 0;color:#faf6ff;font-size:16px;letter-spacing:-.02em}
+.whitepaper .card h3+p{margin-top:6px;color:var(--muted);font-size:14px}
+.whitepaper .card h3+ul{margin-top:6px}
+.roadmap{display:grid;gap:14px;margin-top:16px}
+.roadmap-item{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#171320;min-width:0}
+.roadmap-item .badge{margin-bottom:8px}
+.roadmap-item h3{margin:0;color:#faf6ff;font-size:16px}
+.roadmap-item ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:var(--muted)}
+.roadmap-item li{margin:6px 0}
+.roadmap-item li b{color:#faf6ff}
 .whitepaper th{white-space:normal}
 .whitepaper table td:first-child{color:var(--muted)}
 .whitepaper #token td:first-child{white-space:nowrap;width:1%}

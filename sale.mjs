@@ -8,7 +8,7 @@ const payTokens = {USDC,USDT}
 const paymentAbi = ['function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)']
 const rpc = new JsonRpcProvider('https://bsc-rpc.publicnode.com',56,{staticNetwork:true})
 const assetButtons = document.querySelectorAll('#payAssets button')
-let signer, batch, remaining, allowance, order, eligible, walletRoom, payAsset = 'USDC'
+let signer, batch, remaining, allowance, order, eligible, walletRoom, payAsset = 'USDC', vesting
 const payToken = () => payTokens[payAsset]
 const presets = document.querySelectorAll('#presets button')
 for (const button of presets) button.onclick = ()=>{
@@ -104,6 +104,72 @@ async function refresh() {
   remaining = batch ? caps[batch-1]-sold[batch-1] : 0n
   $('title').textContent = batch ? `Batch ${batch} · Open` : next<0 ? 'Sold out' : next===0 ? 'Upcoming' : '48-hour break'
   $('hint').textContent = signer ? `BSC · ${signer.address}` : 'BNB Smart Chain · USDC / USDT'
+  await loadVesting()
+}
+
+async function loadVesting() {
+  const el = $('vesting')
+  if (!saleAddress) { vesting = undefined; el.hidden = true; return }
+  const sale = new Contract(saleAddress, saleAbi, signer || rpc)
+  let launch = 0n, cliff = 0n, interval = 0n, unlocks = 0n
+  try {
+    const [l, c, i, u] = await Promise.all([
+      sale.dexLaunchAt(), sale.vestingCliff(), sale.vestingInterval(), sale.vestingUnlocks()
+    ])
+    launch = BigInt(l); cliff = BigInt(c); interval = BigInt(i); unlocks = BigInt(u)
+  } catch { vesting = undefined; el.hidden = true; return }
+  const active = launch > 0n
+  let vested = 0n, claimed = 0n, unlockable = 0n
+  if (active && signer) {
+    try { [vested, claimed, unlockable] = await Promise.all([
+      sale.vested(signer.address), sale.claimed(signer.address), sale.unlockableAmount(signer.address)
+    ]) } catch {}
+  }
+  vesting = { launch, cliff, interval, unlocks, vested, claimed, unlockable }
+  renderVesting()
+}
+
+function renderVesting() {
+  const el = $('vesting')
+  if (!vesting) { el.hidden = true; return }
+  const {vested, claimed, unlockable, launch, unlocks} = vesting
+  const active = launch > 0n
+  const claimable = unlockable - claimed
+  el.hidden = false
+  if (active) {
+    $('vestingMode').textContent = 'Vesting active'
+    $('vestingSummary').textContent = `${formatEther(vested)} GOKE vested · ${formatEther(claimed)} claimed · ${formatEther(claimable)} claimable now`
+  } else {
+    $('vestingMode').textContent = 'Vesting not configured'
+    $('vestingSummary').textContent = `${formatEther(vested)} GOKE claimable immediately`
+  }
+  $('vestingAmounts').textContent = `Total vested: ${formatEther(vested)} GOKE · unlocks: ${unlocks}`
+  const btn = $('claimVesting')
+  btn.hidden = !(signer && claimable > 0n)
+  btn.textContent = `Claim ${formatEther(claimable)} GOKE`
+}
+
+async function claimVesting() {
+  if (!signer) {
+    const eth = window.ethereum
+    if (!eth) throw Error('Open this page in a wallet-enabled browser.')
+    await eth.request({method:'eth_requestAccounts'})
+    const provider = new BrowserProvider(eth)
+    if ((await provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain to continue.')
+    signer = await provider.getSigner()
+    for (const event of ['accountsChanged','chainChanged']) eth.on?.(event,()=>location.reload())
+    await run(refresh)
+    return
+  }
+  const sale = new Contract(saleAddress, saleAbi, signer)
+  const tx = await sale.claimVesting()
+  $('tx').href = `https://bscscan.com/tx/${tx.hash}`
+  $('tx').hidden = false
+  $('status').textContent = 'Waiting for confirmation…'
+  await tx.wait()
+  await run(refresh)
+  $('status').textContent = 'Vesting claimed.'
+  haptic([16, 35, 24])
 }
 
 async function submit() {
@@ -136,7 +202,8 @@ async function submit() {
     await showReceipt(confirmed.hash)
   }
   haptic(approve ? 10 : [16, 35, 24])
-  $('status').textContent = approve ? 'Approval confirmed. You can now complete your purchase.' : 'Purchase confirmed. GOKE delivered to your wallet.'
+  const delivered = vesting && vesting.launch > 0n ? 'GOKE recorded to vesting.' : 'GOKE delivered to your wallet.'
+  $('status').textContent = approve ? 'Approval confirmed. You can now complete your purchase.' : `Purchase confirmed. ${delivered}`
   await refresh()
 }
 
@@ -167,6 +234,9 @@ async function showReceipt(hash) {
       add('Fee (3%)',`${formatEther(entry.fee)} ${paidWith}`)
       add('Total before gas',`${formatEther(entry.total)} ${paidWith}`)
       add('Received',`${formatEther(entry.received)} GOKE`)
+    }
+    if (vesting && vesting.launch > 0n) {
+      add('Vesting', `Recorded to vesting · ${formatEther(vesting.unlockable)} claimable now`)
     }
     $('lookupStatus').textContent = ''
     $('verify').href = `https://bscscan.com/tx/${record.hash}`
@@ -204,6 +274,7 @@ if (saleAddress) {
   $('links').hidden = false
   $('refresh').onclick = ()=>run(refresh)
   $('action').onclick = ()=>run(submit)
+  $('claimVesting').onclick = ()=>run(claimVesting)
   run(refresh)
 } else {
   syncAsset()

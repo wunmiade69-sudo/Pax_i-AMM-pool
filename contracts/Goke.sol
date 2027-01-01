@@ -70,12 +70,67 @@ contract GokePresale is ReentrancyGuard {
     event EligibilityUpdated(address indexed buyer, uint256 expiry);
     event Purchased(address indexed buyer, uint256 indexed batch, address indexed asset, uint256 paid, uint256 fee, uint256 received);
 
+    // Vesting. When dexLaunchAt is set, presale purchases are recorded to a
+    // gradual-release schedule that starts at the DEX launch instead of being
+    // transferred immediately. Until vesting is configured (dexLaunchAt == 0)
+    // purchases are delivered immediately, matching the original behaviour.
+    uint256 public dexLaunchAt;   // 0 = vesting not configured (immediate delivery)
+    uint256 public vestingCliff;     // seconds after dexLaunchAt before any unlock
+    uint256 public vestingInterval;  // seconds between unlocks after the cliff
+    uint256 public vestingUnlocks;   // total number of unlocks after the cliff
+
+    mapping(address => uint256) public vested;   // total GOKE (wei) a buyer is entitled to via vesting
+    mapping(address => uint256) public claimed;  // total GOKE (wei) already paid out by claimVesting
+
+    event Vested(address indexed buyer, uint256 indexed batch, uint256 amount);
+    event Claimed(address indexed buyer, uint256 amount);
+    event VestingConfigured(uint256 indexed dexLaunchAt, uint256 cliff, uint256 interval, uint256 unlocks);
+
     // The treasury records a time-limited off-chain review. Zero revokes access.
     function setEligibility(address buyer, uint256 expiry) external {
         require(msg.sender == treasury, "Treasury only");
         require(buyer != address(0) && (expiry == 0 || expiry > block.timestamp), "Invalid eligibility");
         eligibleUntil[buyer] = expiry;
         emit EligibilityUpdated(buyer, expiry);
+    }
+
+    /// @notice Configures presale vesting. Treasury only.
+    /// @param _dexLaunchAt DEX launch timestamp in UTC seconds; vesting starts here.
+    /// @param _cliff Seconds after _dexLaunchAt before the first unlock.
+    /// @param _interval Seconds between unlocks after the cliff.
+    /// @param _unlocks Total number of unlocks after the cliff.
+    function setVesting(uint256 _dexLaunchAt, uint256 _cliff, uint256 _interval, uint256 _unlocks) external {
+        require(msg.sender == treasury, "Treasury only");
+        require(_cliff > 0 && _interval > 0 && _unlocks > 0, "Invalid vesting");
+        dexLaunchAt = _dexLaunchAt;
+        vestingCliff = _cliff;
+        vestingInterval = _interval;
+        vestingUnlocks = _unlocks;
+        emit VestingConfigured(_dexLaunchAt, _cliff, _interval, _unlocks);
+    }
+
+    /// @notice Amount of vested GOKE (wei) the wallet may claim right now.
+    /// When vesting is not configured the full vested balance is claimable.
+    function unlockableAmount(address wallet) public view returns (uint256) {
+        uint256 total = vested[wallet];
+        if (total == 0) return 0;
+        if (dexLaunchAt == 0) return total;
+        uint256 now = block.timestamp;
+        uint256 cliffEnd = dexLaunchAt + vestingCliff;
+        if (now < cliffEnd) return 0;
+        uint256 periods = (now - cliffEnd) / vestingInterval + 1;
+        if (periods > vestingUnlocks) periods = vestingUnlocks;
+        return total * periods / vestingUnlocks;
+    }
+
+    /// @notice Claim unlocked vested GOKE.
+    function claimVesting() external {
+        uint256 unlockable = unlockableAmount(msg.sender);
+        require(unlockable > claimed[msg.sender], "Nothing to claim");
+        uint256 pay = unlockable - claimed[msg.sender];
+        claimed[msg.sender] = unlockable;
+        token.transfer(msg.sender, pay);
+        emit Claimed(msg.sender, pay);
     }
 
     /// @param firstStart First opening in UTC Unix seconds.
@@ -118,7 +173,12 @@ contract GokePresale is ReentrancyGuard {
         // Round up to the smallest payment-token unit so splitting orders cannot avoid fees.
         uint256 fee = (payment * 3 + 99) / 100; // 3% of the subtotal
         IERC20(asset).safeTransferFrom(msg.sender, treasury, payment + fee);
-        token.transfer(msg.sender, amount);
+        if (dexLaunchAt != 0) {
+            vested[msg.sender] += amount;
+            emit Vested(msg.sender, batch, amount);
+        } else {
+            token.transfer(msg.sender, amount);
+        }
         emit Purchased(msg.sender, batch, asset, payment, fee, amount);
     }
 

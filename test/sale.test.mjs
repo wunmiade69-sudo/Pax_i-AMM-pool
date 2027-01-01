@@ -41,7 +41,8 @@ test('sellouts trigger 48-hour gaps, immediate delivery and final closure',async
   await assert.rejects(sale.buy.staticCall(1,unit,usdc.target))
   await assert.rejects(sale.buy.staticCall(1,unit,'0x000000000000000000000000000000000000dEaD'),/Unsupported asset/)
   const advance = async time=>{
-    await rpc.send('evm_setNextBlockTimestamp',[time])
+    const t = typeof time === 'bigint' ? '0x'+time.toString(16) : time
+    await rpc.send('evm_setNextBlockTimestamp',[t])
     await rpc.send('evm_mine',[])
   }
   await advance(start)
@@ -103,4 +104,77 @@ test('sellouts trigger 48-hour gaps, immediate delivery and final closure',async
   assert.equal(await sale.activeBatch(),0n)
   await (await token.transfer(treasury,unit)).wait()
   assert.equal(await token.balanceOf(buyer.address),2999n*unit)
+})
+
+test('vesting records purchases and releases them after the cliff',async t=>{
+  const {GokePresale,GokeToken} = compile()
+  const node = spawn(`node_modules/@foundry-rs/anvil-${process.platform}-${process.arch}/bin/anvil`,['--port','0','--chain-id','56'])
+  t.after(()=>node.kill())
+  let output = ''
+  while (!output.includes('Listening on')) output += (await once(node.stdout,'data'))[0]
+  const rpc = new JsonRpcProvider('http://'+output.match(/Listening on (\S+)/)[1],56,{cacheTimeout:-1})
+  t.after(()=>rpc.destroy())
+  const buyer = await rpc.getSigner(0), treasury = (await rpc.getSigner(1)).address
+  const deploy = async (artifact,...args)=>{
+    const instance = await new ContractFactory(artifact.abi,artifact.evm.bytecode.object,buyer).deploy(...args)
+    return instance.waitForDeployment()
+  }
+  const unit = 10n**18n
+  const start = (await rpc.getBlock('latest')).timestamp + 100
+  const cliff = 90n * 86400n
+  const interval = 30n * 86400n
+  const unlocks = 12n
+  const sale = await deploy(GokePresale,treasury,start,[100000,200000,300000])
+  const token = new Contract(await sale.token(),GokeToken.abi,buyer)
+  const mock = await deploy(GokeToken)
+  const mockCode = await rpc.getCode(mock.target)
+  const usdc = new Contract(await sale.USDC(),GokeToken.abi,buyer)
+  const usdt = new Contract(await sale.USDT(),GokeToken.abi,buyer)
+  await rpc.send('anvil_setCode',[usdc.target,mockCode])
+  await rpc.send('anvil_setCode',[usdt.target,mockCode])
+  const balanceSlot = keccak256(AbiCoder.defaultAbiCoder().encode(['address','uint256'],[buyer.address,0]))
+  for (const stable of [usdc,usdt]) await rpc.send('anvil_setStorageAt',[stable.target,balanceSlot,toBeHex(10n*unit,32)])
+  const advance = async time=>{
+    const t = typeof time === 'bigint' ? '0x'+time.toString(16) : time
+    await rpc.send('evm_setNextBlockTimestamp',[t])
+    await rpc.send('evm_mine',[])
+  }
+  await advance(start)
+  await assert.rejects(sale.buy.staticCall(1,unit,usdc.target),/Eligibility/)
+  const reviewer = sale.connect(await rpc.getSigner(1))
+  await (await reviewer.setEligibility(buyer.address,start+1000000)).wait()
+  await (await reviewer.setVesting(start,cliff,interval,unlocks)).wait()
+  assert.equal(await sale.dexLaunchAt(),BigInt(start))
+  assert.equal(await sale.vestingCliff(),cliff)
+  await (await usdc.approve(sale.target,6n*unit)).wait()
+  await advance(start+100)
+  await (await sale.buy(1,unit,usdc.target)).wait()
+  // Nothing is delivered immediately while vesting is active.
+  assert.equal(await token.balanceOf(buyer.address),0n)
+  assert.equal(await sale.vested(buyer.address),1000n*unit)
+  assert.equal(await sale.claimed(buyer.address),0n)
+  // Before the cliff ends nothing is claimable.
+  assert.equal(await sale.unlockableAmount(buyer.address),0n)
+  await assert.rejects(sale.claimVesting.staticCall(),/Nothing to claim/)
+  // Just after the cliff: the first unlock period is available.
+  await advance(BigInt(start) + cliff + 1n)
+  let unlockable = await sale.unlockableAmount(buyer.address)
+  assert.equal(unlockable,1000n*unit/unlocks)
+  await (await sale.claimVesting()).wait()
+  assert.equal(await token.balanceOf(buyer.address),unlockable)
+  assert.equal(await sale.claimed(buyer.address),unlockable)
+  // One full interval later: the second unlock is available.
+  await advance(BigInt((await rpc.getBlock('latest')).timestamp) + interval + 1n)
+  unlockable = await sale.unlockableAmount(buyer.address)
+  assert.equal(unlockable,1000n*unit * 2n / unlocks)
+  await (await sale.claimVesting()).wait()
+  assert.equal(await token.balanceOf(buyer.address),1000n*unit * 2n / unlocks)
+  // Advance past all remaining unlocks: the full amount is claimable.
+  await advance(BigInt((await rpc.getBlock('latest')).timestamp) + (unlocks - 2n) * interval + 1n)
+  unlockable = await sale.unlockableAmount(buyer.address)
+  assert.equal(unlockable,1000n*unit)
+  await (await sale.claimVesting()).wait()
+  assert.equal(await token.balanceOf(buyer.address),1000n*unit)
+  // Nothing left to claim.
+  await assert.rejects(sale.claimVesting.staticCall(),/Nothing to claim/)
 })
