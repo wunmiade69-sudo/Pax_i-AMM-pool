@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Goke · Task admin</title>
+<title>Goke · Task management</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="icon" href="./mark.svg">
@@ -25,9 +25,9 @@
 </header>
 <main class="wide">
   <section class="page-head">
-    <p class="eyebrow">Admin</p>
-    <h1>Task admin</h1>
-    <p>Campaigns, reviews and payouts. <a href="#guide">Guide</a></p>
+    <p class="eyebrow">Operations</p>
+    <h1>Task management</h1>
+    <p>Campaign links, review and payouts. <a href="#guide">Guide</a></p>
   </section>
   <p id="notice" role="status" hidden></p>
   <section class="card" id="loginPanel" hidden>
@@ -42,15 +42,15 @@
       </div>
     </section>
     <details class="block guide section-gap" id="guide">
-      <summary>Admin guide</summary>
+      <summary>Operations guide</summary>
       <ul>
-        <li><b>Campaign links:</b> shown on the task page. Leave blank to disable. Use official accounts only.</li>
+        <li><b>Campaign links:</b> shown on the Tasks page. Leave blank to hide. Use official Goke accounts only.</li>
         <li><b>Task points:</b> daily check-in, seven-day streak bonus and social task points are editable within the allowed limits. Changes apply to future check-ins and future approvals.</li>
-        <li><b>Reward rate:</b> GOKE per 1,000 points. Default 0. Updates estimates and CSV only — no automatic token transfers.</li>
-        <li><b>Review:</b> manual check of post and account. Approve credits points once; reject needs a reason.</li>
-        <li><b>Wallets:</b> freeze blocks check-in, submissions and approval credits. More than 5 wallets in 24h on the same network flags a wallet for review.</li>
+        <li><b>Reward rate:</b> GOKE per 1,000 points. Default 0. Updates estimates and the payout CSV only; no tokens are transferred automatically.</li>
+        <li><b>Review:</b> check the post and account, then approve or decline. Approval adds points once; a decline needs a short note.</li>
+        <li><b>Wallets:</b> A paused wallet cannot check in, submit tasks or receive approval credits. More than 5 wallets in 24h on the same network adds a network review note.</li>
         <li><b>Payouts:</b> export CSV and pay manually after your own review.</li>
-        <li><b>Access:</b> Supabase admin role in <code>app_metadata.role</code> (<code>admin</code>), or server <code>ADMIN_PASSWORD</code> (12+ characters). Supabase sessions follow the access-token lifetime; password sessions last 8 hours in this tab.</li>
+        <li><b>Access:</b> Authorized accounts use Supabase administrator access (role <code>admin</code> in <code>app_metadata.role</code>) or the site access password (12+ characters). Supabase sessions follow their token lifetime; password sessions last 8 hours in this tab.</li>
       </ul>
     </details>
     <div class="admin-grid">
@@ -60,7 +60,7 @@
     </div>
     <section class="card section-gap" id="reviewCard" aria-label="Pending submissions"></section>
     <section class="card section-gap" id="walletListCard" aria-label="Wallets"></section>
-    <details class="block section-gap" id="historyBox"><summary>Reviewed submissions</summary><div id="historyList"></div></details>
+    <details class="block section-gap" id="historyBox"><summary>Review history</summary><div id="historyList"></div></details>
   </div>
 </main>
 <footer><span>Payouts <b>Manual CSV</b></span><span>Default rate <b>0 / 1,000 pts</b></span><span>Terms <a href="./terms.html">Read</a></span><span>Privacy <a href="./privacy.html">Read</a></span></footer>

@@ -33,26 +33,26 @@
     <div class="row"><b>Minimum term</b><output>30 days</output></div>
     <div class="row"><b>Early withdrawal</b><output>Not available</output></div>
     <div class="row"><b>Withdrawals</b><output>Owner only, after unlock</output></div>
-    <div class="row"><b>Lock contract</b><output id="lockAddress">Not configured</output></div>
+    <div class="row"><b>Lock contract</b><output id="lockAddress">Available at launch</output></div>
     <div class="row" id="lockLinks" hidden><a id="lockLink" target="_blank" rel="noopener noreferrer">Lock contract on BscScan ↗</a></div>
     <details><summary>How locking works</summary>
-      <p>Locking transfers LP tokens to the lock contract. The unlock timestamp is fixed when the lock is created and cannot be changed by the owner or an admin.</p>
-      <p>After the unlock time, only the wallet that created the lock can withdraw the LP tokens. A permanent lock sets the unlock time to the maximum value, so withdrawal is impossible.</p>
-      <p>This contract locks LP tokens only. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
+      <p>Locking places your LP tokens in the lock contract. The unlock time is fixed when the lock is created and cannot be changed later.</p>
+      <p>After the unlock time, only the wallet that created the lock can withdraw the LP tokens. A permanent lock has no unlock date, so the tokens can never be withdrawn.</p>
+      <p>The lock contract holds LP tokens only. LP tokens are PancakeSwap V2 pair tokens for the selected GOKE pair.</p>
     </details>
   </section>
   <article>
     <nav><button id="createTab" type="button" aria-pressed="true">Lock LP</button><button id="withdrawTab" type="button" aria-pressed="false">Withdraw</button></nav>
     <div id="createPanel">
       <h2>Lock GOKE / <select id="symbol" aria-label="Pair token"><option>USDC</option><option>USDT</option><option>BNB</option><option>CAKE</option><option>ETH</option><option>BTCB</option></select></h2>
-      <p id="hint" class="small muted">PancakeSwap V2 LP tokens · BSC mainnet</p>
-      <small id="wallet">Not connected</small>
+      <p id="hint" class="small muted">PancakeSwap V2 LP tokens · BNB Smart Chain</p>
+      <small id="wallet">Wallet not connected</small>
       <label><small id="balance">LP tokens to lock</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b>LP</b></span></label>
       <label><small>Lock term</small><span><select id="term" class="term-select" aria-label="Lock term"><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option><option value="permanent">Permanent</option></select></span></label>
       <p id="unlockPreview" class="small muted"></p>
       <p id="pairLine" class="small muted">LP token: <span id="pairText">—</span> <a id="pairLink" hidden target="_blank" rel="noopener noreferrer">View pair ↗</a></p>
       <p id="quote" class="small muted"></p>
-      <button id="action" type="button" disabled>Checking configuration…</button>
+      <button id="action" type="button" disabled>Preparing…</button>
     </div>
     <div id="withdrawPanel" hidden>
       <h2>Withdraw a lock</h2>

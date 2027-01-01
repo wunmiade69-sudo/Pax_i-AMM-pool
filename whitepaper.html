@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke · Whitepaper</title>
-<meta name="description" content="Goke whitepaper: Goke means to rise, GOKE token facts, three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP lock, buyer-gated tasks and deployment status.">
+<meta name="description" content="Goke whitepaper: Goke means to rise, GOKE token facts, three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP lock, tasks for verified buyers and launch status.">
 <meta name="theme-color" content="#110e1b">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
@@ -28,8 +28,8 @@
   <section class="page-head">
     <p class="eyebrow">Whitepaper · Version 1.0</p>
     <h1>Goke whitepaper</h1>
-    <p>This paper explains Project Goke, its currency GOKE, the three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP locking, and the buyer-gated community tasks.</p>
-    <p class="small muted">Last updated: 31 December 2026 · Pre-deployment edition</p>
+    <p>This paper explains Project Goke, its currency GOKE, the three-batch USDC and USDT presale, PancakeSwap V2 liquidity and LP locking, and community tasks for verified presale buyers.</p>
+    <p class="small muted">Last updated: 1 January 2027</p>
   </section>
 
   <nav class="wp-toc card" aria-label="Whitepaper contents">
@@ -41,7 +41,7 @@
       <li><a href="#liquidity">Liquidity and LP lock</a></li>
       <li><a href="#tasks">Tasks and community rewards</a></li>
       <li><a href="#security">Security and access</a></li>
-      <li><a href="#deployment">Deployment status</a></li>
+      <li><a href="#launch">Launch status</a></li>
     </ol>
   </nav>
 
@@ -53,10 +53,10 @@
       <p>The team is working to make Goke’s community airdrop and rewards the best possible for every GOKE purchaser.</p>
       <p>GOKE is a fixed-supply BEP-20 token on BNB Smart Chain (BSC). The project is built around four connected parts:</p>
       <ul>
-        <li><b>Presale:</b> three batches paid in USDC or USDT at 0.001 per GOKE, with a 3% fee, wallet caps and treasury-reviewed eligibility.</li>
+        <li><b>Presale:</b> three batches paid in USDC or USDT at 0.001 per GOKE, with a 3% fee, per-wallet caps and wallet review before purchase.</li>
         <li><b>Liquidity:</b> GOKE pairs on PancakeSwap V2, with target starting price of $0.001 per GOKE.</li>
-        <li><b>LP lock:</b> an optional lock contract for PancakeSwap LP tokens, with a 30-day minimum term and no admin early withdrawal.</li>
-        <li><b>Community rewards:</b> buyer-gated daily check-ins, social tasks and campaign points.</li>
+        <li><b>LP lock:</b> an optional lock for PancakeSwap LP tokens, with a 30-day minimum term and no early withdrawal.</li>
+        <li><b>Community rewards:</b> daily check-ins, social tasks and campaign points for verified presale buyers.</li>
       </ul>
     </section>
 
@@ -72,8 +72,8 @@
             <tr><td>Total supply</td><td>1,000,000,000 GOKE, fixed</td></tr>
             <tr><td>Decimals</td><td>18</td></tr>
             <tr><td>Transfer tax</td><td>0%</td></tr>
-            <tr><td>Initial supply</td><td>Minted once when the presale contract is deployed; there is no later mint function</td></tr>
-            <tr><td>Allocation</td><td>300,000,000 GOKE reserved for the three sale batches (50,000,000 / 100,000,000 / 150,000,000). The remaining 700,000,000 GOKE is sent to the treasury address at deployment.</td></tr>
+            <tr><td>Supply at launch</td><td>Created once when the presale contract launches; no further tokens can be created afterward</td></tr>
+            <tr><td>Allocation</td><td>300,000,000 GOKE reserved for the three sale batches (50,000,000 / 100,000,000 / 150,000,000). The remaining 700,000,000 GOKE is sent to the treasury address at launch.</td></tr>
           </tbody>
         </table>
       </div>
@@ -97,11 +97,11 @@
       <ul>
         <li><b>Price:</b> 0.001 USDC or USDT per GOKE in all three batches. Choose USDC or USDT when buying.</li>
         <li><b>Fee:</b> a 3% fee is added to every purchase in the same token, rounded up to that token’s smallest unit. BNB network fees (gas) are separate.</li>
-        <li><b>Batch 1:</b> planned for <b>January 15, 2027</b>. The exact UTC start time will be shown on the Presale page once the sale is deployed.</li>
-        <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. No purchases are possible during the 48-hour breaks, and the final sellout closes the sale. Unsold tokens are not released early.</li>
-        <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Orders fill in blockchain order, and an approval does not reserve tokens.</li>
-        <li><b>Eligibility:</b> the treasury must approve each wallet after review. Approval can expire or be revoked.</li>
-        <li><b>Delivery and refunds:</b> GOKE is delivered to your wallet when the purchase confirms. The presale contract has no refund function.</li>
+        <li><b>Batch 1:</b> planned for <b>January 15, 2027</b>. The exact UTC start time will be shown on the Presale page when confirmed.</li>
+        <li><b>Later batches:</b> Batch 2 opens 48 hours after Batch 1 sells out. Batch 3 opens 48 hours after Batch 2 sells out. Each batch stays open until it sells out. Purchasing pauses during each 48-hour break. The final sellout closes the sale, and unsold tokens are not released early.</li>
+        <li><b>Wallet cap:</b> 1% of each batch per wallet, across all purchases in that batch. Purchases are confirmed in blockchain order, and approval does not reserve GOKE.</li>
+        <li><b>Wallet review:</b> the Goke team reviews each wallet before purchase. Approval may be time-limited and may be withdrawn.</li>
+        <li><b>Delivery and finality:</b> GOKE is delivered to your wallet when the purchase confirms. All purchases are final.</li>
         <li><b>Receipts:</b> every confirmed purchase can be looked up by transaction hash and printed from the Presale page.</li>
       </ul>
     </section>
@@ -110,42 +110,42 @@
       <h2>4. Liquidity and LP lock</h2>
       <ul>
         <li><b>Venue:</b> PancakeSwap V2 on BNB Smart Chain.</li>
-        <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding, removing and swapping through PancakeSwap V2, including a direct buy-with-USDT shortcut.</li>
+        <li><b>Pairs:</b> GOKE pairs against USDC, USDT, BNB, CAKE, ETH and BTCB. The Liquidity page supports adding, removing and swapping through PancakeSwap V2, including a Buy with USDT shortcut.</li>
         <li><b>Target starting price:</b> $0.001 per GOKE. After launch, price is set by trading on PancakeSwap V2.</li>
-        <li><b>Slippage:</b> swaps use a 0.5% slippage limit. Check the quote before signing.</li>
-        <li><b>LP lock:</b> locking transfers PancakeSwap V2 LP tokens to the GokeLiquidityLock contract. The minimum term is 30 days, and the unlock time is fixed when the lock is created. Only the wallet that created the lock can withdraw, and only after the unlock time. A permanent lock can never be withdrawn. There is no admin early-withdraw function.</li>
+        <li><b>Slippage:</b> swaps use a 0.5% slippage limit. Review the quote before confirming.</li>
+        <li><b>LP lock:</b> locking transfers PancakeSwap V2 LP tokens to the GokeLiquidityLock contract. The minimum term is 30 days, and the unlock time is fixed when the lock is created. Only the wallet that created the lock can withdraw, and only after the unlock time. A permanent lock can never be withdrawn. Early withdrawal is not available.</li>
       </ul>
     </section>
 
     <section class="card" id="tasks">
       <h2>5. Tasks and community rewards</h2>
       <ul>
-        <li><b>Who can take part:</b> only wallets with a confirmed GOKE presale purchase can check in or submit social tasks. The site checks the purchase on the server.</li>
+        <li><b>Who can take part:</b> tasks are available to wallets with a confirmed GOKE presale purchase. This is checked securely when you sign in.</li>
         <li><b>Daily check-in:</b> once per UTC calendar day. Every seventh consecutive day adds a streak bonus. A missed day resets the streak.</li>
-        <li><b>Social tasks:</b> one submission per wallet per task. Submissions need manual admin review and are credited once if approved. Use only accounts and posts you control.</li>
-        <li><b>Rewards:</b> current daily, streak and social task point values are shown on the Tasks page and can be adjusted by the campaign admin within set limits.</li>
-        <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. An admin may change it. The rate only changes displayed estimates and the payout CSV; payouts are manual and the site never transfers tokens automatically.</li>
-        <li><b>Fair use:</b> admins may reject a submission with a reason or pause a wallet during review.</li>
+        <li><b>Social tasks:</b> one submission per wallet per task. Each submission is reviewed by the Goke team and credited once if approved. Use only accounts and posts you control.</li>
+        <li><b>Rewards:</b> current daily, streak and social task point values are shown on the Tasks page and can be updated by the Goke team within fixed limits.</li>
+        <li><b>Conversion:</b> the points-to-GOKE conversion starts at 0 GOKE per 1,000 points. The Goke team may change it. The rate only changes displayed estimates and the payout CSV; payouts are manual and the site does not transfer tokens automatically.</li>
+        <li><b>Review:</b> The Goke team may decline a submission with a review note or pause a wallet while reviewing account activity.</li>
       </ul>
     </section>
 
     <section class="card" id="security">
       <h2>6. Security and access</h2>
       <ul>
-        <li><b>Wallet sign-in:</b> signing in to tasks uses a free wallet signature. It does not send a transaction and never asks for your seed phrase or private key.</li>
-        <li><b>Buyer access:</b> only wallets with a confirmed GOKE presale purchase can check in or submit tasks.</li>
-        <li><b>Admin access:</b> the task admin is protected by secure sign-in and restricted to authorized operators.</li>
-        <li><b>Public chain data:</b> wallet addresses, balances and transactions are public on BNB Smart Chain. Confirmed transactions are final.</li>
+        <li><b>Wallet sign-in:</b> signing in to tasks uses a free wallet signature. It does not send a transaction and never asks for your recovery phrase or private key.</li>
+        <li><b>Buyer access:</b> tasks are available to wallets with a confirmed GOKE presale purchase.</li>
+        <li><b>Team access:</b> the task management area uses secure sign-in and is limited to authorized members of the Goke team.</li>
+        <li><b>Blockchain data:</b> wallet addresses, balances and transactions are public on BNB Smart Chain. Confirmed transactions are final.</li>
       </ul>
     </section>
 
-    <section class="card" id="deployment">
-      <h2>7. Deployment status</h2>
-      <p>This is a pre-deployment edition. The following details are not yet published and will be added only when confirmed:</p>
+    <section class="card" id="launch">
+      <h2>7. Launch status</h2>
+      <p>Launch details are being finalized. The following will be published when confirmed:</p>
       <ul>
         <li>Presale and LP lock contract addresses</li>
         <li>The exact UTC start time for January 15, 2027</li>
-        <li>Official X and Telegram links (shown on the Tasks page once configured)</li>
+        <li>Official X and Telegram links (will appear on the Tasks page when announced)</li>
       </ul>
     </section>
   </div>

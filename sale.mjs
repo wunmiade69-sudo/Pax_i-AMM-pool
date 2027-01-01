@@ -1,7 +1,7 @@
 import {BrowserProvider,Contract,JsonRpcProvider,formatEther,parseEther} from 'ethers'
 import {saleAddress,saleAbi,USDC,USDT,stableSymbol} from './sale-config.mjs'
 import {purchaseFee,purchaseReceipt} from './receipt.mjs'
-import {haptic} from './ui.mjs'
+import {errorText,haptic} from './ui.mjs'
 
 const $ = id=>document.getElementById(id)
 const payTokens = {USDC,USDT}
@@ -54,22 +54,22 @@ function preview() {
     }
     if (!batch) return
     if (signer && !eligible) {
-      $('action').textContent = 'Wallet eligibility required'
+      $('action').textContent = 'Wallet approval required'
       return
     }
     if (payment*1000n > walletRoom) {
-      $('action').textContent = 'Exceeds wallet limit'
+      $('action').textContent = 'Above wallet limit'
       return
     }
     if (payment*1000n > remaining) {
-      $('action').textContent = 'Exceeds remaining allocation'
+      $('action').textContent = 'Above remaining batch amount'
       return
     }
     const approve = signer && allowance < total
     $('action').textContent = !signer ? 'Connect wallet' : approve ? `Approve ${formatEther(total)} ${payAsset}` : `Buy for ${formatEther(total)} ${payAsset}`
     order = {payment,total,approve,batch,asset:payAsset}
     $('action').disabled = false
-  } catch { $('action').textContent = 'Enter a valid decimal amount' }
+  } catch { $('action').textContent = 'Enter a valid amount' }
 }
 
 async function refresh() {
@@ -80,7 +80,7 @@ async function refresh() {
     Promise.all([0,1,2].map(i=>sale.times(i))),
     Promise.all([0,1,2].map(i=>sale.caps(i))),
     Promise.all([0,1,2].map(i=>sale.sold(i)))])
-  if (asset.toLowerCase() !== USDC || usdtAsset.toLowerCase() !== USDT) throw Error('Unexpected payment asset.')
+  if (asset.toLowerCase() !== USDC || usdtAsset.toLowerCase() !== USDT) throw Error('The payment tokens for this sale could not be verified. Please refresh.')
   walletRoom = active ? caps[Number(active)-1]/100n : 0n
   if (signer && active) {
     const [approved,expiry,used,block] = await Promise.all([
@@ -92,11 +92,11 @@ async function refresh() {
   }
   const next = sold.findIndex((value,i)=>value<caps[i])
   const utc = time=>new Date(Number(time)*1000).toISOString().slice(0,19).replace('T',' ')+' UTC'
-  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. See rules before signing.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
+  $('quote').textContent = active ? `Wallet limit remaining: ${formatEther(walletRoom)} GOKE. Review the rules before confirming.` : next<0 ? 'All three batches sold out.' : `Batch ${next+1} opens ${utc(dates[next])}.`
   $('contract').href = `https://bscscan.com/address/${saleAddress}`
   $('token').href = `https://bscscan.com/token/${token}`
   for (let i=0;i<3;i++) {
-    const scheduled = dates[i] ? utc(dates[i]) : i === 0 ? 'Start date pending' : '48h after prior sellout'
+    const scheduled = dates[i] ? utc(dates[i]) : i === 0 ? 'Start date to be confirmed' : `48h after Batch ${i} sells out`
     const status = sold[i]===caps[i] ? 'Sold out' : Number(active)===i+1 ? 'Open' : scheduled
     $(`batch${i}`).textContent = `${status}\n${formatEther(sold[i])} / ${formatEther(caps[i])} GOKE sold`
   }
@@ -109,10 +109,10 @@ async function refresh() {
 async function submit() {
   if (!signer) {
     const eth = window.ethereum
-    if (!eth) throw Error('Open this page in a wallet browser.')
+    if (!eth) throw Error('Open this page in a wallet-enabled browser.')
     await eth.request({method:'eth_requestAccounts'})
     const provider = new BrowserProvider(eth)
-    if ((await provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain and reconnect.')
+    if ((await provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain to continue.')
     signer = await provider.getSigner()
     for (const event of ['accountsChanged','chainChanged']) eth.on?.(event,()=>location.reload())
     return refresh()
@@ -120,15 +120,15 @@ async function submit() {
   const {payment,total,approve,batch:expected,asset} = order
   const sale = new Contract(saleAddress,saleAbi,signer)
   if ((await signer.provider.getNetwork()).chainId !== 56n || await sale.activeBatch() !== BigInt(expected)) {
-    throw Error('Network or batch changed. Refresh before continuing.')
+    throw Error('The network or sale batch changed. Refresh before continuing.')
   }
   const method = approve ? new Contract(payTokens[asset],paymentAbi,signer).approve : sale.buy
   const args = approve ? [saleAddress,total] : [expected,payment,payTokens[asset]]
-  if (await method.staticCall(...args) === false) throw Error('Approval failed.')
+  if (await method.staticCall(...args) === false) throw Error('The approval was not completed.')
   const tx = await method(...args)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
   $('tx').hidden = false
-  $('status').textContent = 'Awaiting confirmation…'
+  $('status').textContent = 'Waiting for confirmation…'
   const confirmed = await tx.wait()
   if (!approve) {
     $('amount').value = ''
@@ -136,7 +136,7 @@ async function submit() {
     await showReceipt(confirmed.hash)
   }
   haptic(approve ? 10 : [16, 35, 24])
-  $('status').textContent = approve ? 'Approved. Confirm your purchase separately.' : 'Purchase confirmed. GOKE delivered.'
+  $('status').textContent = approve ? 'Approval confirmed. You can now complete your purchase.' : 'Purchase confirmed. GOKE delivered to your wallet.'
   await refresh()
 }
 
@@ -174,7 +174,7 @@ async function showReceipt(hash) {
     $('receipt').focus()
   } catch (error) {
     $('receipts').open = true
-    $('lookupStatus').textContent = error.shortMessage || error.message
+    $('lookupStatus').textContent = errorText(error)
   } finally { $('lookup').querySelector('button').disabled = false }
 }
 
@@ -183,7 +183,7 @@ async function run(task) {
   $('action').disabled = $('amount').disabled = $('refresh').disabled = true
   $('status').textContent = ''
   try { await task() }
-  catch (e) { $('status').textContent = e.shortMessage || e.message || 'Please refresh.' }
+  catch (e) { $('status').textContent = errorText(e) }
   finally {
     for (const button of [...presets,...assetButtons]) button.disabled = false
     $('amount').disabled = $('refresh').disabled = false

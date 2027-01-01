@@ -18,12 +18,12 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
   try {
     response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
-    throw new Error('Cannot reach the rewards server. Try again.')
+    throw new Error('The rewards service is temporarily unavailable. Please try again.')
   }
   let data = null
   try { data = await response.json() } catch {}
   if (!response.ok) {
-    const error = new Error(data?.error || `Request failed (${response.status}).`)
+    const error = new Error(data?.error || `Something went wrong (${response.status}). Please try again.`)
     error.status = response.status
     throw error
   }
@@ -66,7 +66,7 @@ async function run(task) {
 async function connectAndSign() {
   if (!signer) {
     const eth = window.ethereum
-    if (!eth) throw new Error('Open this page in a wallet browser or install MetaMask to sign in.')
+    if (!eth) throw new Error('Use a wallet-enabled browser or install MetaMask to sign in.')
     await eth.request({ method: 'eth_requestAccounts' })
     const provider = new BrowserProvider(eth)
     signer = await provider.getSigner()
@@ -89,7 +89,7 @@ async function connectAndSign() {
 
 function conversionText(view) {
   const rate = BigInt(view.rateWeiPer1000)
-  if (rate === 0n) return 'Conversion not set: 1,000 points currently equals 0 GOKE.'
+  if (rate === 0n) return 'Reward conversion is currently 0: 1,000 points equals 0 GOKE.'
   return `1,000 points = ${formatEther(rate)} GOKE (estimate only).`
 }
 
@@ -115,10 +115,10 @@ function renderPoints() {
   const bump = lastPoints !== null && lastPoints !== points
   lastPoints = points
   const badge = view.frozen
-    ? el('span', { class: 'badge bad', text: 'Frozen' })
+    ? el('span', { class: 'badge warn', text: 'Under review' })
     : view.buyer
       ? el('span', { class: 'badge ok', text: 'Verified buyer' })
-      : el('span', { class: 'badge warn', text: 'Not a buyer' })
+      : el('span', { class: 'badge warn', text: 'Purchase not verified' })
   const value = el('b', { class: `points-value${bump ? ' bump' : ''}`, text: points.toLocaleString('en-US') })
   const account = el('span', { class: 'points-account' },
     el('code', { text: short(view.wallet, 6, 4), title: view.wallet }),
@@ -144,9 +144,9 @@ function renderPoints() {
       account),
     el('p', { class: 'small muted points-hint', text: conversionText(view) })
   )
-  if (view.frozen) card.append(el('p', { class: 'notice bad', text: 'Frozen for review. Check-in and tasks are blocked until an admin unfreezes this wallet.' }))
-  else if (view.risk?.length) card.append(el('p', { class: 'notice', text: 'Shared-network flag: an admin will review this wallet.' }))
-  if (!view.buyer && !view.frozen) card.append(el('p', { class: 'notice warn', text: 'Verify your presale purchase below to unlock tasks.' }))
+  if (view.frozen) card.append(el('p', { class: 'notice warn', text: 'This wallet is under review. Check-in and tasks are paused while the Goke team reviews it.' }))
+  else if (view.risk?.length) card.append(el('p', { class: 'notice', text: 'This wallet will be reviewed by the Goke team for network activity.' }))
+  if (!view.buyer && !view.frozen) card.append(el('p', { class: 'notice warn', text: 'Verify your presale purchase below to access tasks.' }))
 }
 
 function renderEligibility() {
@@ -156,7 +156,7 @@ function renderEligibility() {
   const tag = view ? el('span', { class: `badge ${view.buyer ? 'ok' : 'warn'}`, text: view.buyer ? 'Verified' : 'Not verified' }) : el('span', { class: 'badge neutral', text: 'Sign in' })
   card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Buyer check' }), tag))
   if (!view) {
-    card.append(el('p', { class: 'small muted', text: 'Sign in above to check your presale purchase.' }))
+    card.append(el('p', { class: 'small muted', text: 'Sign in to check your presale purchase.' }))
     return
   }
   if (view.buyer) {
@@ -164,7 +164,7 @@ function renderEligibility() {
     card.append(el('p', { class: 'small' }, 'Confirmed presale purchase: ', link))
     return
   }
-  card.append(el('p', { class: 'small muted', text: 'Only confirmed presale buyers can take part. Paste your purchase transaction hash (not a token approval).' }))
+  card.append(el('p', { class: 'small muted', text: 'Task access is available to confirmed GOKE presale buyers. Paste your purchase transaction hash below; a token approval is not a purchase.' }))
   const input = el('input', { id: 'verifyHash', placeholder: '0x…', autocomplete: 'off', spellcheck: 'false' })
   const form = el('form', {
     onsubmit: event => {
@@ -173,7 +173,7 @@ function renderEligibility() {
         await api('/api/buyer/verify', { method: 'POST', body: { hash: input.value.trim() } })
         await load()
         haptic(14)
-        setNotice('Purchase verified. Tasks are unlocked.', 'ok')
+        setNotice('Purchase verified. Tasks are now available.', 'ok')
       })
     }
   }, field('Purchase transaction hash', input), el('button', { class: 'btn gold block', type: 'submit', text: 'Verify purchase' }))
@@ -187,9 +187,9 @@ function renderDaily() {
   card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Daily check-in' }), el('span', { class: 'badge warn', text: `+${state.points.checkin} pts` })))
   card.append(el('p', { class: 'small muted', text: `Once per UTC day. Every 7th day in a row adds +${state.points.streak}.` }))
   if (view && !view.buyer) {
-    card.append(el('p', { class: 'small muted', text: 'Locked until your purchase is verified.' }))
+    card.append(el('p', { class: 'small muted', text: 'Available after your purchase is verified.' }))
   } else if (view?.frozen) {
-    card.append(el('p', { class: 'small muted', text: 'Locked while this wallet is frozen.' }))
+    card.append(el('p', { class: 'small muted', text: 'Paused while this wallet is under review.' }))
   } else if (view?.checkedInToday) {
     card.append(el('p', { class: 'small muted', text: `Checked in today. Streak: ${view.streak} day${view.streak === 1 ? '' : 's'}.` }))
   } else if (view) {
@@ -197,7 +197,7 @@ function renderDaily() {
     card.append(el('p', { class: 'small muted', text: view.streak ? `Check in today. ${remaining} more day${remaining === 1 ? '' : 's'} to the +${state.points.streak} bonus.` : 'Check in today to start a streak.' }))
   }
   const disabled = !view || !view.buyer || view.frozen || view.checkedInToday
-  const label = !view ? 'Sign in to check in' : view.frozen ? 'Wallet frozen' : !view.buyer ? 'Locked — buyers only' : view.checkedInToday ? 'Checked in today' : `Check in · +${state.points.checkin} points`
+  const label = !view ? 'Sign in to check in' : view.frozen ? 'Wallet under review' : !view.buyer ? 'Purchase verification required' : view.checkedInToday ? 'Checked in today' : `Check in · +${state.points.checkin} points`
   card.append(el('button', {
     class: 'btn gold block', type: 'button', text: label, disabled,
     onclick: () => run(async () => {
@@ -213,7 +213,7 @@ function statusMeta(task) {
   if (!task) return null
   if (task.status === 'pending') return { text: 'In review', tone: 'warn' }
   if (task.status === 'approved') return { text: `Approved · +${task.reward} pts`, tone: 'ok' }
-  return { text: 'Rejected', tone: 'bad' }
+  return { text: 'Not approved', tone: 'bad' }
 }
 
 function renderSocial() {
@@ -223,11 +223,11 @@ function renderSocial() {
   const view = state.wallet
   const existingByType = new Map((view?.tasks || []).map(task => [task.type, task]))
   if (!view) {
-    container.append(el('p', { class: 'notice', text: 'Sign in above to submit tasks.' }))
+    container.append(el('p', { class: 'notice', text: 'Sign in to submit tasks.' }))
   } else if (!view.buyer) {
-    container.append(el('p', { class: 'notice warn', text: 'Tasks are locked until your purchase is verified.' }))
+    container.append(el('p', { class: 'notice warn', text: 'Tasks are available after your purchase is verified.' }))
   } else if (view.frozen) {
-    container.append(el('p', { class: 'notice bad', text: 'Tasks are locked while this wallet is frozen.' }))
+    container.append(el('p', { class: 'notice warn', text: 'Tasks are paused while this wallet is under review.' }))
   }
   for (const task of state.catalog) {
     const existing = existingByType.get(task.id)
@@ -255,7 +255,7 @@ function renderSocial() {
       const label = task.target === 'xProfile' ? 'Open X profile ↗' : task.target === 'xPost' ? 'Open X post ↗' : 'Open Telegram ↗'
       body.append(el('p', { class: 'small' }, el('a', { href: task.url, target: '_blank', rel: 'noopener noreferrer', text: label })))
     } else {
-      body.append(el('p', { class: 'small muted', text: 'Link not configured yet.' }))
+      body.append(el('p', { class: 'small muted', text: 'Official link will be added when announced.' }))
     }
     if (existing) {
       const statusRow = el('div', { class: 'task-status' }, el('span', { class: `badge ${status.tone}`, text: status.text }))
@@ -293,7 +293,7 @@ function renderSocial() {
           openTask = null
           await load()
           haptic(12)
-          setNotice(`Submitted “${task.title}” for review. Points are credited only if approved.`, 'ok')
+          setNotice(`Submitted “${task.title}” for review. Points are added once approved.`, 'ok')
         })
       }
     })
@@ -303,7 +303,7 @@ function renderSocial() {
       const label = task.id === 'x-comment' ? 'Your comment' : task.id === 'x-post' ? `Post text${state.campaigns.hashtag ? ` (must include #${state.campaigns.hashtag})` : ' (optional)'}` : 'Text'
       form.append(field(label, textInput))
     }
-    const buttonLabel = locked ? (existing.status === 'pending' ? 'In review' : 'Approved') : existing?.status === 'rejected' ? 'Resubmit for review' : 'Submit for review'
+    const buttonLabel = locked ? (existing.status === 'pending' ? 'In review' : 'Approved') : existing?.status === 'rejected' ? 'Submit again for review' : 'Submit for review'
     form.append(el('button', { class: 'btn block', type: 'submit', text: buttonLabel, disabled }))
     body.append(form)
     details.append(body)

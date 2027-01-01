@@ -6,12 +6,12 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
   const fail = (status,error) => res.status(status).json({error})
   const route = req.query.route
-  if (!routes.has(route)) return fail(404,'Unknown route.')
-  if (!['GET','POST','PATCH'].includes(req.method)) return fail(405,'Method not allowed.')
-  if (!process.env.REWARDS_ORIGIN) return fail(503,'Rewards service not configured.')
+  if (!routes.has(route)) return fail(404,'That request is not available.')
+  if (!['GET','POST','PATCH'].includes(req.method)) return fail(405,'That request method is not supported.')
+  if (!process.env.REWARDS_ORIGIN) return fail(503,'The rewards service is not available right now.')
   try {
     const target = new URL(process.env.REWARDS_ORIGIN)
-    if (target.protocol !== 'https:' || target.host === req.headers.host) return fail(503,'Invalid rewards host.')
+    if (target.protocol !== 'https:' || target.host === req.headers.host) return fail(503,'The rewards service is not available right now.')
     const headers = {}
     for (const name of ['authorization','origin','content-type']) {
       if (req.headers[name]) headers[name] = req.headers[name]
@@ -27,6 +27,6 @@ export default async function handler(req, res) {
     }
     res.status(response.status).end(Buffer.from(await response.arrayBuffer()))
   } catch {
-    return fail(502,'Rewards service unavailable.')
+    return fail(502,'The rewards service is temporarily unavailable. Please try again.')
   }
 }

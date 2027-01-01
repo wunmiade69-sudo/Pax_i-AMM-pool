@@ -39,7 +39,7 @@ function cleanText(value, max, label, required = true) {
   if (typeof value !== 'string') value = ''
   const text = value.trim().replace(/\s+/g, ' ')
   if (required && !text) throw new HttpError(400, `${label} is required.`)
-  if (text.length > max || /[\u0000-\u001f\u007f]/.test(text)) throw new HttpError(400, `${label} is too long or contains invalid characters.`)
+  if (text.length > max || /[\u0000-\u001f\u007f]/.test(text)) throw new HttpError(400, `${label} is too long or includes characters that cannot be used.`)
   return text
 }
 
@@ -170,18 +170,18 @@ export class Rewards {
     this.db.prepare('INSERT INTO nonces(wallet,nonce,issued) VALUES (?,?,?) ON CONFLICT(wallet) DO UPDATE SET nonce=excluded.nonce,issued=excluded.issued').run(wallet, nonce, issued)
     return {
       nonce,
-      message: `Goke task rewards\nWallet: ${wallet}\nNonce: ${nonce}\nThis signature proves wallet control and does not send a transaction.`
+      message: `Goke task rewards\nWallet: ${wallet}\nNonce: ${nonce}\nThis signature confirms wallet ownership and does not send a transaction.`
     }
   }
 
   login(walletInput, signature) {
     const wallet = address(walletInput)
     const record = this.db.prepare('SELECT * FROM nonces WHERE wallet=?').get(wallet)
-    if (!record || record.issued + 600000 < this.now()) throw new HttpError(401, 'Request a new sign-in message.')
-    const message = `Goke task rewards\nWallet: ${wallet}\nNonce: ${record.nonce}\nThis signature proves wallet control and does not send a transaction.`
+    if (!record || record.issued + 600000 < this.now()) throw new HttpError(401, 'Your sign-in request expired. Request a new sign-in and try again.')
+    const message = `Goke task rewards\nWallet: ${wallet}\nNonce: ${record.nonce}\nThis signature confirms wallet ownership and does not send a transaction.`
     let verified = false
     try { verified = verifyMessage(message, String(signature || '')).toLowerCase() === wallet } catch {}
-    if (!verified) throw new HttpError(401, 'Wallet signature does not match.')
+    if (!verified) throw new HttpError(401, 'This signature does not match the connected wallet. Please try again.')
     this.db.prepare('DELETE FROM nonces WHERE wallet=? AND nonce=?').run(wallet, record.nonce)
     this.wallet(wallet)
     return { token: this.token('user', wallet, 86400000), wallet }
@@ -214,14 +214,14 @@ export class Rewards {
 
   markBuyer(walletInput, txHash, block) {
     const wallet = address(walletInput)
-    if (!/^0x[0-9a-fA-F]{64}$/.test(String(txHash)) || !Number.isSafeInteger(block) || block < 0) throw new HttpError(400, 'Invalid purchase proof.')
+    if (!/^0x[0-9a-fA-F]{64}$/.test(String(txHash)) || !Number.isSafeInteger(block) || block < 0) throw new HttpError(400, 'That purchase transaction could not be verified.')
     this.wallet(wallet)
     this.db.prepare('INSERT INTO buyers(wallet,tx_hash,block,verified_at) VALUES (?,?,?,?) ON CONFLICT(wallet) DO UPDATE SET tx_hash=excluded.tx_hash,block=excluded.block,verified_at=excluded.verified_at').run(wallet, txHash.toLowerCase(), block, this.now())
     return this.view(wallet)
   }
 
   requireBuyer(wallet) {
-    if (!this.isBuyer(wallet)) throw new HttpError(403, 'Only confirmed GOKE presale buyers can participate. Verify your purchase first.')
+    if (!this.isBuyer(wallet)) throw new HttpError(403, 'Only confirmed GOKE presale buyers can take part. Verify your purchase to continue.')
   }
 
   convert(points) {
@@ -281,13 +281,13 @@ export class Rewards {
     const wallet = address(walletInput)
     return this.transaction(() => {
       const row = this.wallet(wallet)
-      if (row.frozen) throw new HttpError(403, 'This wallet is frozen for review. Contact support.')
+      if (row.frozen) throw new HttpError(403, 'Rewards activity for this wallet is paused while it is under review. Please check back later.')
       this.requireBuyer(wallet)
       const now = this.now()
       const today = this.date(now)
       if (row.last_checkin === today) throw new HttpError(409, 'Already checked in today. Come back tomorrow.')
       const yesterday = this.date(now - DAY)
-      if (row.last_checkin && row.last_checkin > today) throw new HttpError(409, 'Check-in date is ahead of the server clock.')
+      if (row.last_checkin && row.last_checkin > today) throw new HttpError(409, 'The check-in date is not valid yet. Please try again later.')
       const pointsConfig = this.points()
       const streak = row.last_checkin === yesterday ? row.streak + 1 : 1
       const bonus = streak % 7 === 0 ? pointsConfig.streak : 0
@@ -333,9 +333,9 @@ export class Rewards {
   submitTask(walletInput, input) {
     const wallet = address(walletInput)
     const definition = CATALOG.find(task => task.id === input.type)
-    if (!definition) throw new HttpError(400, 'Choose a valid task.')
+    if (!definition) throw new HttpError(400, 'Choose a task from the list.')
     const campaigns = this.campaigns()
-    if (!campaigns[definition.target]) throw new HttpError(409, 'This campaign is not configured yet.')
+    if (!campaigns[definition.target]) throw new HttpError(409, 'This task is not available yet.')
     const platform = definition.platform
     let handle = normalizeHandle(platform, input.handle || '')
     let evidenceUrl = ''
@@ -344,7 +344,7 @@ export class Rewards {
     if (definition.field === 'url') {
       if (platform === 'x') {
         const parsed = normalizeXUrl(String(input.url || ''))
-        if (parsed.handle !== handle) throw new HttpError(400, 'The X post link must belong to the X username you entered.')
+        if (parsed.handle !== handle) throw new HttpError(400, 'The X post link must match the X username you entered.')
         evidenceUrl = parsed.url
       } else {
         evidenceUrl = normalizeTelegramUrl(String(input.url || ''), true).url
@@ -354,7 +354,7 @@ export class Rewards {
     if (definition.id === 'x-post' && campaigns.hashtag && !evidenceText.toLowerCase().includes(`#${campaigns.hashtag.toLowerCase()}`)) throw new HttpError(400, `Include #${campaigns.hashtag} in the submitted post text.`)
     return this.transaction(() => {
       const row = this.wallet(wallet)
-      if (row.frozen) throw new HttpError(403, 'This wallet is frozen for review. Contact support.')
+      if (row.frozen) throw new HttpError(403, 'Rewards activity for this wallet is paused while it is under review. Please check back later.')
       this.requireBuyer(wallet)
       const recent = this.db.prepare('SELECT created_at FROM tasks WHERE wallet=? ORDER BY created_at DESC LIMIT 1').get(wallet)
       if (recent && recent.created_at + COOLDOWN > this.now()) throw new HttpError(429, 'Please wait a moment before another submission.')
@@ -386,17 +386,17 @@ export class Rewards {
   }
 
   review(id, decision, reason = '') {
-    if (!['approve', 'reject'].includes(decision)) throw new HttpError(400, 'Choose approve or reject.')
+    if (!['approve', 'reject'].includes(decision)) throw new HttpError(400, 'Choose approve or decline.')
     const note = cleanText(String(reason), 200, 'Review note', decision === 'reject')
     return this.transaction(() => {
       const task = this.taskById(Number(id))
-      if (!task) throw new HttpError(404, 'Submission not found.')
-      if (task.status !== 'pending') throw new HttpError(409, 'Submission was already reviewed.')
+      if (!task) throw new HttpError(404, 'We could not find that submission.')
+      if (task.status !== 'pending') throw new HttpError(409, 'That submission has already been reviewed.')
       const definition = CATALOG.find(item => item.id === task.type)
-      if (!definition) throw new HttpError(409, 'Unknown task type.')
+      if (!definition) throw new HttpError(409, 'This task type is not recognized.')
       const reward = this.points().social
       if (decision === 'approve') {
-        if (this.wallet(task.wallet).frozen) throw new HttpError(409, 'Wallet is frozen. Unfreeze it before approving.')
+        if (this.wallet(task.wallet).frozen) throw new HttpError(409, 'This wallet is paused. Resume it before approving.')
         this.credit(task.wallet, reward, 'social', `social:${task.id}`, definition.title)
       }
       this.db.prepare('UPDATE tasks SET status=?,reward=?,reason=?,reviewed_at=? WHERE id=?').run(decision === 'approve' ? 'approved' : 'rejected', decision === 'approve' ? reward : 0, note, this.now(), task.id)
@@ -413,7 +413,7 @@ export class Rewards {
   setRate(value) {
     let amount
     try { amount = parseEther(cleanText(String(value), 60, 'Conversion rate')) } catch { throw new HttpError(400, 'Enter how many GOKE equal 1,000 points, using up to 18 decimals.') }
-    if (amount > 10n ** 30n) throw new HttpError(400, 'Conversion rate is too large.')
+    if (amount > 10n ** 30n) throw new HttpError(400, 'That conversion rate is too large. Please enter a smaller value.')
     this.setting('rate', amount.toString())
     return amount.toString()
   }

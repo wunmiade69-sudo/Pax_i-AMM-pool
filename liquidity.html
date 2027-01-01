@@ -29,7 +29,7 @@
     <p id="rate">Target starting price: $0.001 per GOKE</p>
   </section>
   <section class="details">
-    <h2>Pool reserves</h2>
+    <h2>Pool details</h2>
     <div class="row"><a id="token">GOKE ↗</a><output id="paxi">—</output></div>
     <div class="row"><a id="asset">USDC ↗</a><output id="base">—</output></div>
     <div class="row">Your LP tokens<output id="lp">—</output></div>
@@ -42,14 +42,14 @@
       <h2>GOKE / <select id="symbol" aria-label="Pair token"><option value="USDC">USDC</option><option value="USDT">USDT</option><option value="BNB">BNB</option><option value="CAKE">CAKE</option><option value="ETH">ETH</option><option value="BTCB">BTCB</option></select></h2>
       <button type="button" id="buyUsdt" class="quick-usdt" aria-pressed="false">Buy with USDT</button>
     </div>
-    <p id="hint">PancakeSwap V2 · BSC mainnet</p>
+    <p id="hint">PancakeSwap V2 · BNB Smart Chain</p>
     <small id="wallet"></small>
     <label id="conversion" hidden><small id="usdLabel"></small><span><input id="usd" inputmode="decimal" placeholder="0.0"><b>USD</b></span></label>
     <label><small id="balance">Deposit</small><span><input id="amount" inputmode="decimal" placeholder="0.0"><b id="unit">BNB</b></span></label>
     <label><small id="other">Matching deposit</small><span><input id="match" readonly placeholder="0.0"><b id="outUnit" class="goke">GOKE</b></span></label>
     <p id="quote"></p>
-    <p>Check the price before signing.</p>
-    <button id="action" disabled>Awaiting deployment</button>
+    <p>Review the quote before confirming.</p>
+    <button id="action" disabled>Available at launch</button>
     <p id="status" role="status"></p><a id="tx" hidden>View transaction ↗</a>
     <p class="footnote small muted">LP tokens can be locked on the Lock page.</p>
   </article>

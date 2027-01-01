@@ -38,6 +38,6 @@ server.on('error', error => {
 server.listen(port, host, () => {
   console.log(`Goke: http://${host}:${port}`)
   const methods = [...(runtime.admin.supabase ? ['supabase'] : []), ...(runtime.admin.password ? ['password'] : [])]
-  console.log(`Task admin: ${methods.length ? `enabled (${methods.join(', ')})` : 'disabled (configure Supabase admin auth or set ADMIN_PASSWORD)'}`)
+  console.log(`Task management: ${methods.length ? `enabled (${methods.join(', ')})` : 'not configured'}`)
 })
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => { runtime.rewards.close(); process.exit(0) }))

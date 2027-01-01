@@ -15,12 +15,12 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
   try {
     response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
-    throw new Error('Cannot reach the admin server. Try again.')
+    throw new Error('The service is temporarily unavailable. Please try again.')
   }
   let payload = null
   try { payload = await response.json() } catch {}
   if (!response.ok) {
-    const error = new Error(payload?.error || `Request failed (${response.status}).`)
+    const error = new Error(payload?.error || `Something went wrong (${response.status}). Please try again.`)
     error.status = response.status
     throw error
   }
@@ -52,7 +52,7 @@ async function load() {
     data = await api('/api/admin/overview')
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
-      signOut(error.status === 403 ? errorText(error) : 'Admin session expired. Sign in again.', 'bad')
+      signOut(error.status === 403 ? errorText(error) : 'Your administrator session has ended. Please sign in again.', 'bad')
       return
     }
     throw error
@@ -91,12 +91,12 @@ function passwordForm() {
         if (token) { haptic(12); setNotice('Signed in.', 'ok') }
       })
     }
-  }, field('Admin password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
+  }, field('Access password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
   return form
 }
 
 function supabaseForm() {
-  const email = el('input', { id: 'email', type: 'email', autocomplete: 'username', required: true, placeholder: 'admin@example.com' })
+  const email = el('input', { id: 'email', type: 'email', autocomplete: 'username', required: true, placeholder: 'Email address' })
   const password = el('input', { id: 'supabasePassword', type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Password' })
   return el('form', {
     id: 'supabaseForm',
@@ -111,20 +111,20 @@ function supabaseForm() {
         if (token) { haptic(12); setNotice('Signed in.', 'ok') }
       })
     }
-  }, field('Admin email', email), field('Password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
+  }, field('Email', email), field('Password', password), el('button', { class: 'btn gold block', type: 'submit', text: 'Sign in' }))
 }
 
 function renderLogin() {
   const box = $('loginForms')
   box.replaceChildren()
   if (!authMethods.length) {
-    box.append(el('p', { class: 'small muted', text: 'Admin access is not configured on the server yet.' }))
+    box.append(el('p', { class: 'small muted', text: 'Sign-in is not available yet.' }))
     return
   }
   if (authMethods.includes('supabase')) {
     box.append(supabaseForm())
     if (authMethods.includes('password')) {
-      box.append(el('details', { class: 'block' }, el('summary', { text: 'Use server password instead' }), passwordForm()))
+      box.append(el('details', { class: 'block' }, el('summary', { text: 'Use access password instead' }), passwordForm()))
     }
   } else {
     box.append(passwordForm())
@@ -136,13 +136,13 @@ async function exportCsv() {
   try {
     response = await fetch('/api/admin/export.csv', { headers: { Authorization: `Bearer ${token}` } })
   } catch {
-    throw new Error('Cannot reach the admin server. Try again.')
+    throw new Error('The service is temporarily unavailable. Please try again.')
   }
   if (!response.ok) {
     let payload = null
     try { payload = await response.json() } catch {}
-    if (response.status === 401) signOut('Admin session expired. Sign in again.')
-    throw new Error(payload?.error || `Export failed (${response.status}).`)
+    if (response.status === 401) signOut('Your administrator session has ended. Please sign in again.')
+    throw new Error(payload?.error || `The export could not be completed (${response.status}). Please try again.`)
   }
   const blob = await response.blob()
   const url = URL.createObjectURL(blob)
@@ -159,7 +159,7 @@ function renderOverview() {
   const pending = data.tasks.filter(task => task.status === 'pending').length
   const points = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.points), 0n)
   const goke = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.gokeWei), 0n)
-  $('overviewLine').textContent = `${pending} pending review${pending === 1 ? '' : 's'} · ${data.wallets.length} wallet${data.wallets.length === 1 ? '' : 's'} · ${points.toLocaleString('en-US')} points · ${formatEther(goke)} GOKE estimated payout`
+  $('overviewLine').textContent = `${pending} in review · ${data.wallets.length} wallet${data.wallets.length === 1 ? '' : 's'} · ${points.toLocaleString('en-US')} points · ${formatEther(goke)} GOKE estimated payout`
 }
 
 function renderCampaigns() {
@@ -198,7 +198,7 @@ function renderPoints() {
   const card = $('pointsCard')
   card.replaceChildren()
   const points = data.points || {}
-  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Task points' }), el('span', { class: 'badge neutral', text: 'Admin editable' })))
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Task points' }), el('span', { class: 'badge neutral', text: 'Editable' })))
   const fields = [
     ['checkin', 'Daily check-in (1–1,000)', 1, 1000],
     ['streak', 'Seven-day streak bonus (0–10,000)', 0, 10000],
@@ -234,7 +234,7 @@ function renderRate() {
   const card = $('rateCard')
   card.replaceChildren()
   const rate = BigInt(data.rateWeiPer1000)
-  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Reward rate' }), el('span', { class: `badge ${rate === 0n ? 'neutral' : 'ok'}`, text: rate === 0n ? 'Not set (0)' : `${formatEther(rate)} GOKE / 1,000` })))
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Reward rate' }), el('span', { class: `badge ${rate === 0n ? 'neutral' : 'ok'}`, text: rate === 0n ? 'Rate not active' : `${formatEther(rate)} GOKE / 1,000` })))
   const input = el('input', { inputmode: 'decimal', placeholder: '0', value: rate === 0n ? '0' : formatEther(rate), autocomplete: 'off' })
   const form = el('form', {
     onsubmit: event => {
@@ -243,7 +243,7 @@ function renderRate() {
         await api('/api/admin/rate', { method: 'PATCH', body: { rate: input.value.trim() } })
         await load()
         haptic(12)
-        setNotice('Rate saved. No tokens sent.', 'ok')
+        setNotice('Rate saved. No tokens have been sent.', 'ok')
       })
     }
   })
@@ -253,6 +253,11 @@ function renderRate() {
   const points = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.points), 0n)
   const goke = data.wallets.reduce((sum, wallet) => sum + BigInt(wallet.gokeWei), 0n)
   card.append(el('div', { class: 'notice' }, `Total: ${points.toLocaleString('en-US')} pts → ${formatEther(goke)} GOKE.`))
+}
+
+function reviewLabel(value) {
+  if (value === 'shared_network') return 'Network review note'
+  return String(value).replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase())
 }
 
 function evidenceBlock(label, content) {
@@ -266,9 +271,9 @@ function renderReview() {
   const card = $('reviewCard')
   card.replaceChildren()
   const pending = data.tasks.filter(task => task.status === 'pending')
-  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'Pending review' }), el('span', { class: `badge ${pending.length ? 'warn' : 'ok'}`, text: `${pending.length} waiting` })))
+  card.append(el('div', { class: 'card-head' }, el('h2', { text: 'In review' }), el('span', { class: `badge ${pending.length ? 'warn' : 'ok'}`, text: `${pending.length} to review` })))
   if (!pending.length) {
-    card.append(el('p', { class: 'small muted', text: 'No pending submissions.' }))
+    card.append(el('p', { class: 'small muted', text: 'No submissions are waiting for review.' }))
     return
   }
   const titles = new Map(data.catalog.map(task => [task.id, task]))
@@ -281,7 +286,7 @@ function renderReview() {
       el('h3', { text: definition?.title || task.type }),
       el('div', { class: 'pill-row' },
         el('span', { class: 'badge warn', text: `+${definition?.reward ?? data.points.social} pts` }),
-        wallet?.buyer ? el('span', { class: 'badge ok', text: 'Verified buyer' }) : el('span', { class: 'badge bad', text: 'Not a buyer' })
+        wallet?.buyer ? el('span', { class: 'badge ok', text: 'Verified buyer' }) : el('span', { class: 'badge warn', text: 'Purchase not verified' })
       )
     )
     item.append(headline)
@@ -291,7 +296,7 @@ function renderReview() {
       el('span', { class: 'small muted', text: `Submitted ${utcTime(task.created_at)}` })
     )
     if (wallet?.risk?.length) {
-      for (const risk of wallet.risk) meta.append(el('span', { class: 'badge warn', text: risk.replaceAll('_', ' ') }))
+      for (const risk of wallet.risk) meta.append(el('span', { class: 'badge warn', text: reviewLabel(risk) }))
     }
     item.append(meta)
     if (task.evidence_url) {
@@ -300,7 +305,7 @@ function renderReview() {
       item.append(evidenceBlock(task.platform === 'x' ? 'X post link' : 'Telegram link', link))
     }
     if (task.evidence_text) item.append(evidenceBlock('Submitted text', task.evidence_text))
-    const reason = el('input', { placeholder: 'Reason needed to reject', maxlength: 200, autocomplete: 'off' })
+    const reason = el('input', { placeholder: 'Add a short review note', maxlength: 200, autocomplete: 'off' })
     const actions = el('div', { class: 'actions form-message' },
       el('button', {
         class: 'btn small ok', type: 'button', text: 'Approve & credit',
@@ -315,19 +320,19 @@ function renderReview() {
         }
       }),
       el('button', {
-        class: 'btn small danger', type: 'button', text: 'Reject',
+        class: 'btn small', type: 'button', text: 'Decline',
         onclick: () => {
-          if (!reason.value.trim()) { setNotice('Add a reason before rejecting a submission.', 'bad'); return }
+          if (!reason.value.trim()) { setNotice('Add a short note before declining this submission.', 'bad'); return }
           run(async () => {
             await api('/api/admin/review', { method: 'POST', body: { id: task.id, decision: 'reject', reason: reason.value.trim() } })
             await load()
             haptic(10)
-            setNotice(`Rejected “${definition?.title || task.type}”.`, 'ok')
+            setNotice(`Declined “${definition?.title || task.type}”.`, 'ok')
           })
         }
       })
     )
-    item.append(field('Reject reason', reason))
+    item.append(field('Review note', reason))
     item.append(actions)
     card.append(item)
   }
@@ -343,33 +348,33 @@ function renderWallets() {
   }
   const rows = data.wallets.map(wallet => {
     const risk = el('div', { class: 'pill-row' })
-    if (wallet.risk?.length) for (const item of wallet.risk) risk.append(el('span', { class: 'badge warn', text: item.replaceAll('_', ' ') }))
+    if (wallet.risk?.length) for (const item of wallet.risk) risk.append(el('span', { class: 'badge warn', text: reviewLabel(item) }))
     else risk.append(el('span', { class: 'small muted', text: '—' }))
     const freeze = el('button', {
-      class: `btn small ${wallet.frozen ? '' : 'danger'}`, type: 'button', text: wallet.frozen ? 'Unfreeze' : 'Freeze',
+      class: 'btn small', type: 'button', text: wallet.frozen ? 'Resume' : 'Pause',
       onclick: () => {
-        if (!wallet.frozen && !window.confirm(`Freeze ${short(wallet.wallet)}? This blocks rewards activity until unfrozen.`)) return
+        if (!wallet.frozen && !window.confirm(`Pause ${short(wallet.wallet)}? Check-in, submissions and approvals will be paused until resumed.`)) return
         run(async () => {
           await api('/api/admin/freeze', { method: 'POST', body: { wallet: wallet.wallet, frozen: !wallet.frozen } })
           await load()
           haptic(12)
-          setNotice(wallet.frozen ? `Unfroze ${short(wallet.wallet)}.` : `Froze ${short(wallet.wallet)}.`, 'ok')
+          setNotice(wallet.frozen ? `Resumed ${short(wallet.wallet)}.` : `Paused ${short(wallet.wallet)}.`, 'ok')
         })
       }
     })
     return el('tr', {},
       el('td', { class: 'wrap' }, el('code', { text: wallet.wallet })),
-      el('td', {}, wallet.buyer ? el('span', { class: 'badge ok', text: 'Verified' }) : el('span', { class: 'badge warn', text: 'No purchase' })),
+      el('td', {}, wallet.buyer ? el('span', { class: 'badge ok', text: 'Verified' }) : el('span', { class: 'badge warn', text: 'Not verified' })),
       el('td', { text: Number(wallet.points).toLocaleString('en-US') }),
       el('td', { text: wallet.streak }),
       el('td', { class: 'wrap' }, risk),
       el('td', { text: formatEther(wallet.gokeWei) }),
-      el('td', {}, wallet.frozen ? el('span', { class: 'badge bad', text: 'Frozen' }) : el('span', { class: 'badge ok', text: 'Active' })),
+      el('td', {}, wallet.frozen ? el('span', { class: 'badge warn', text: 'Paused' }) : el('span', { class: 'badge ok', text: 'Active' })),
       el('td', {}, freeze)
     )
   })
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, ['Wallet', 'Buyer', 'Points', 'Streak', 'Risk signals', 'Est. GOKE', 'Status', 'Action'].map(label => el('th', { text: label })))),
+    el('thead', {}, el('tr', {}, ['Wallet', 'Purchase', 'Points', 'Streak', 'Review notes', 'Est. GOKE', 'Status', 'Action'].map(label => el('th', { text: label })))),
     el('tbody', {}, rows)
   )
   card.append(el('div', { class: 'table-wrap' }, table))
@@ -380,20 +385,20 @@ function renderHistory() {
   box.replaceChildren()
   const reviewed = data.tasks.filter(task => task.status !== 'pending').slice(0, 50)
   if (!reviewed.length) {
-    box.append(el('p', { class: 'small muted', text: 'No reviewed submissions yet.' }))
+    box.append(el('p', { class: 'small muted', text: 'No review history yet.' }))
     return
   }
   const titles = new Map(data.catalog.map(task => [task.id, task.title]))
   const rows = reviewed.map(task => el('tr', {},
     el('td', { class: 'wrap' }, el('code', { text: task.wallet })),
     el('td', { text: titles.get(task.type) || task.type }),
-    el('td', {}, task.status === 'approved' ? el('span', { class: 'badge ok', text: 'Approved' }) : el('span', { class: 'badge bad', text: 'Rejected' })),
+    el('td', {}, task.status === 'approved' ? el('span', { class: 'badge ok', text: 'Approved' }) : el('span', { class: 'badge warn', text: 'Not approved' })),
     el('td', { text: task.handle ? `@${task.handle}` : '—' }),
     el('td', { class: 'wrap', text: task.reason || '—' }),
     el('td', { text: task.reviewed_at ? utcTime(task.reviewed_at) : '—' })
   ))
   box.append(el('div', { class: 'table-wrap' }, el('table', {},
-    el('thead', {}, el('tr', {}, ['Wallet', 'Task', 'Decision', 'Handle', 'Reason', 'Reviewed'].map(label => el('th', { text: label })))),
+    el('thead', {}, el('tr', {}, ['Wallet', 'Task', 'Decision', 'Handle', 'Review note', 'Reviewed'].map(label => el('th', { text: label })))),
     el('tbody', {}, rows)
   )))
 }

@@ -30,9 +30,13 @@ export function createRuntime(env = process.env, cwd = process.cwd()) {
     verifyBuyer = async (wallet, hash) => {
       let record
       try { record = await purchaseReceipt(provider, sale, String(hash || '')) }
-      catch (error) { throw new HttpError(400, error.shortMessage || error.message || 'Unable to verify this purchase.') }
+      catch (error) {
+        const raw = typeof error?.message === 'string' ? error.message : ''
+        const safe = raw && !/ethers|CALL_EXCEPTION|NETWORK_ERROR|could not detect network|missing revert data/i.test(raw)
+        throw new HttpError(400, safe ? raw : 'We could not verify this purchase. Please check the transaction hash and try again.')
+      }
       const match = record.entries.find(entry => entry.buyer.toLowerCase() === wallet.toLowerCase())
-      if (!match) throw new HttpError(403, 'No purchase from this wallet was found in that transaction.')
+      if (!match) throw new HttpError(403, 'We could not find a purchase from this wallet in that transaction.')
       return { txHash: record.hash, block: record.height }
     }
   }

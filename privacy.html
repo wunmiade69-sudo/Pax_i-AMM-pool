@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goke · Privacy policy</title>
-<meta name="description" content="Goke privacy policy: what wallet, task, rewards and admin data is stored, why it is used, how long it is kept and your choices.">
+<meta name="description" content="Goke privacy policy: what wallet, task and rewards data is stored, why it is used, how long it is kept and your choices.">
 <meta name="theme-color" content="#110e1b">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
@@ -28,14 +28,14 @@
   <section class="page-head">
     <p class="eyebrow">Legal · Privacy</p>
     <h1>Privacy policy</h1>
-    <p>This policy explains what information the Goke site and task rewards service handle, why, and the choices you have. It is a plain-language summary of how the app actually works.</p>
-    <p class="small muted">Last updated: 31 December 2026</p>
+    <p>This policy explains what information the Goke site and task rewards service handle, why, and the choices you have. It is a plain-language summary of how the app works.</p>
+    <p class="small muted">Last updated: 1 January 2027</p>
   </section>
   <div class="terms-grid">
     <section class="card" id="scope">
       <h2>1. Scope</h2>
-      <p>This policy covers the Goke presale, liquidity, LP lock, tasks, whitepaper and operator admin pages, plus the rewards API used by the task page. Some parts work without a wallet: price previews, calculator estimates, receipt lookups and public pool data do not require you to sign in.</p>
-      <p>Eligibility review and manual token payouts are handled outside this site by the treasury or campaign admins. If they ask you for information separately, that process is not covered by this policy.</p>
+      <p>This policy covers the Goke presale, liquidity, LP lock, tasks, whitepaper and task management pages, plus the rewards service used by the Tasks page. Some parts work without a wallet: price previews, calculator estimates, receipt lookups and public pool data do not require you to sign in.</p>
+      <p>Wallet review and manual token payouts are handled outside this site by the Goke team. If they ask you for information separately, that process is not covered by this policy.</p>
     </section>
 
     <section class="card" id="collect">
@@ -43,12 +43,12 @@
       <ul>
         <li><b>Wallet sign-in:</b> your wallet address, a one-time nonce and the signature that proves you control the wallet. The signature does not send a transaction.</li>
         <li><b>Buyer verification:</b> your wallet address, the presale purchase transaction hash, the block number and the verification time.</li>
-        <li><b>Points and tasks:</b> your wallet address, point balance, streak, daily check-in records, points ledger, and social task submissions — including handles, submitted post or message links, comment text where a task asks for it, review status, rejection reason, reward and timestamps.</li>
-        <li><b>Network and abuse signals:</b> a keyed HMAC hash of your IP address (the raw IP is not stored in the rewards database), your wallet address and the time. A shared-network flag is added to your wallet when more than five different wallets use the same hashed IP within 24 hours. A flagged wallet is reviewed by an admin.</li>
-        <li><b>Technical logs:</b> the site and its hosting providers may process standard request logs such as IP address, browser request details, timestamps and error messages for security and operation.</li>
-        <li><b>Admin sign-in:</b> if Supabase sign-in is enabled, the admin email and password are sent to Supabase for authentication; the rewards server receives and verifies the Supabase access token and does not store the admin password in the rewards database. If the optional shared-password fallback is enabled, the password is checked on the server and is not stored in your browser.</li>
+        <li><b>Points and tasks:</b> your wallet address, point balance, streak, daily check-in records, points ledger, and social task submissions — including handles, submitted post or message links, comment text where a task asks for it, review status, review note, reward and timestamps.</li>
+        <li><b>Network review data:</b> a secure one-way hash of your IP address (the raw IP is not stored in the rewards database), your wallet address and the time. When more than five different wallets use the same hashed IP address within 24 hours, the wallet is marked for a network review. The Goke team reviews it.</li>
+        <li><b>Technical logs:</b> the site and its hosting providers may process standard request logs such as IP address, browser request details, timestamps and error messages for security and reliable operation.</li>
+        <li><b>Administrator sign-in:</b> if Supabase sign-in is enabled, the administrator email and password are sent to Supabase for authentication; the rewards service receives and verifies the Supabase access token and does not store the administrator password in the rewards database. If the separate access-password option is enabled, the password is checked on the server and is not stored in your browser.</li>
       </ul>
-      <p>The site does not ask for your name, email, phone number, seed phrase or private key, and does not run KYC itself.</p>
+      <p>The site does not ask for your name, email, phone number, recovery phrase or private key, and does not carry out identity verification itself.</p>
     </section>
 
     <section class="card" id="cookies">
@@ -56,7 +56,7 @@
       <ul>
         <li><b>No cookies or trackers:</b> the site sets no cookies and uses no advertising pixels, analytics or third-party trackers. Fonts and scripts are served from the site itself.</li>
         <li><b>sessionStorage:</b> after you sign in to tasks, the site stores the task session token in <code>sessionStorage</code> under <code>goke_task_session</code>. It is valid for up to 24 hours and is removed when you sign out or close the tab.</li>
-        <li><b>Admin session:</b> the admin page stores its admin token in <code>sessionStorage</code> under <code>goke_admin_token</code>. Password-based admin sessions last up to 8 hours in that tab; Supabase admin sessions follow the Supabase token lifetime. Closing the tab or signing out clears it.</li>
+        <li><b>Administrator session:</b> the task management page stores its access token in <code>sessionStorage</code> under <code>goke_admin_token</code>. Password sessions last up to 8 hours in that tab; Supabase sessions follow the Supabase token lifetime. Closing the tab or signing out clears it.</li>
         <li><b>No localStorage:</b> the site does not use <code>localStorage</code>.</li>
       </ul>
     </section>
@@ -66,19 +66,19 @@
       <ul>
         <li>To sign you in with a wallet and keep your task session working.</li>
         <li>To verify that your wallet made a confirmed presale purchase before allowing check-in or task submissions.</li>
-        <li>To record points, streaks and social task submissions, and let admins review them.</li>
-        <li>To limit duplicate submissions and detect abuse, using wallet, handle, link and hashed-IP signals.</li>
-        <li>To produce the admin payout CSV for manual payment review, and to operate rate limits and keep the service secure.</li>
-        <li>To meet legal obligations and enforce campaign rules.</li>
+        <li>To record points, streaks and social task submissions, and let the Goke team review them.</li>
+        <li>To prevent duplicate or automated submissions, using wallet, handle, link and hashed IP data.</li>
+        <li>To prepare the payout CSV for manual payment review, apply request limits and keep the service secure.</li>
+        <li>To meet legal obligations and apply campaign rules.</li>
       </ul>
     </section>
 
     <section class="card" id="sharing">
       <h2>5. Sharing and service providers</h2>
       <ul>
-        <li><b>Campaign admins:</b> authorized admins can see wallet addresses, points, task submissions, handles, submitted links, purchase verification data, review flags and frozen status.</li>
-        <li><b>Hosting and infrastructure:</b> the site is served by Vercel; the rewards service runs on a persistent Node host with a SQLite database; Supabase handles admin authentication when enabled; BNB Smart Chain RPC providers are queried for blockchain data. These providers process data on our behalf to run the service.</li>
-        <li><b>Blockchain and RPC providers:</b> BNB Smart Chain is public, so transactions and wallet addresses are visible to anyone. RPC providers receive the queries needed to read the chain.</li>
+        <li><b>Authorized administrators:</b> authorized administrators can see wallet addresses, points, task submissions, handles, submitted links, purchase verification data, review notes and account status.</li>
+        <li><b>Hosting and infrastructure:</b> the site is served by Vercel; the rewards service runs on a hosted server with a private database; Supabase handles administrator authentication when enabled; BNB Smart Chain data providers are queried for blockchain data. These providers process data on our behalf to run the service.</li>
+        <li><b>Blockchain and data providers:</b> BNB Smart Chain is public, so transactions and wallet addresses are visible to anyone. Data providers receive the requests needed to read the blockchain.</li>
         <li><b>No sale of data:</b> the site does not sell or rent your information and does not use it for advertising.</li>
       </ul>
     </section>
@@ -91,17 +91,17 @@
     <section class="card" id="retention">
       <h2>7. Retention</h2>
       <ul>
-        <li><b>Wallets, points, tasks and buyer records:</b> kept while the campaign runs and for as long as needed for review, disputes, tax or legal obligations. There is no automatic deletion of these records.</li>
-        <li><b>IP-hash events:</b> older events are deleted when new network events are recorded, keeping roughly the last three days of hashed-IP data for shared-network checks.</li>
-        <li><b>Nonces:</b> expire after 10 minutes and are deleted after successful sign-in or cleanup.</li>
-        <li><b>Session tokens and CSVs:</b> task and admin session tokens expire as described in section 3, and admin-exported payout CSV files are stored and handled by the admin outside the app.</li>
+        <li><b>Wallets, points, tasks and buyer records:</b> kept while the campaign runs and for as long as needed for review, record-keeping, tax or legal obligations. There is no automatic deletion of these records.</li>
+        <li><b>Network review records:</b> older events are deleted when new network events are recorded, keeping roughly the last three days of hashed-IP data for network checks.</li>
+        <li><b>Sign-in messages:</b> expire after 10 minutes and are deleted after successful sign-in or cleanup.</li>
+        <li><b>Session records and CSVs:</b> task and administrator session tokens expire as described in section 3, and payout CSV files exported by an administrator are stored and handled by that administrator outside the site.</li>
         <li><b>Blockchain records:</b> permanent and outside the site's control.</li>
       </ul>
     </section>
 
     <section class="card" id="security">
       <h2>8. Security</h2>
-      <p>The site uses signed sessions, server-side buyer checks, rate limits and admin role verification. Production hosting should use HTTPS. No system is perfectly secure. Never share your wallet recovery words or private key with anyone, including anyone claiming to represent Goke.</p>
+      <p>The site protects sessions with signed tokens, verifies buyer status on the server, applies request limits and restricts administrator access to authorized accounts. The site is served over HTTPS. Keep your wallet recovery phrase and private key private; the Goke team will never ask for them.</p>
     </section>
 
     <section class="card" id="choices">
@@ -109,14 +109,14 @@
       <ul>
         <li>You can use the presale calculator and other previews without connecting a wallet.</li>
         <li>You can sign out at any time to remove the task session from this tab, or clear site data in your browser.</li>
-        <li>The site has no self-service deletion tool. Where local law gives you rights to access, correct, delete or object to processing, you can make a request through the official contact channel once it is published. Some records may be kept where the law requires it, and on-chain data cannot be erased.</li>
+        <li>Self-service deletion is not available. Where local law gives you rights to access, correct, delete or object to processing, you can make a request through the official contact channel when it is published. Some records may be kept where the law requires it, and blockchain records remain permanent.</li>
         <li>The site is not directed at children and is only for people allowed to take part where they live.</li>
       </ul>
     </section>
 
     <section class="card" id="contact">
       <h2>10. Contact and changes</h2>
-      <p>Official X and Telegram channels will be listed on the Tasks page once configured. No dedicated privacy email or legal entity is published yet.</p>
+      <p>Official X and Telegram channels will be listed on the Tasks page when they are announced. A dedicated privacy contact and legal entity will be published here when available.</p>
       <p>This policy may be updated to reflect changes to the site, the campaign or the law. The “last updated” date shows when this page last changed.</p>
     </section>
   </div>

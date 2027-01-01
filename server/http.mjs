@@ -14,16 +14,16 @@ function bearer(req) {
 }
 
 async function readJson(req) {
-  if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) throw new HttpError(415, 'Send JSON.')
-  if (Number(req.headers['content-length'] || 0) > MAX_BODY) throw new HttpError(413, 'Request is too large.')
+  if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) throw new HttpError(415, 'Request body must be JSON.')
+  if (Number(req.headers['content-length'] || 0) > MAX_BODY) throw new HttpError(413, 'The request is too large.')
   let body = ''
   for await (const chunk of req) {
     body += chunk
-    if (Buffer.byteLength(body) > MAX_BODY) throw new HttpError(413, 'Request is too large.')
+    if (Buffer.byteLength(body) > MAX_BODY) throw new HttpError(413, 'The request is too large.')
   }
   let data
-  try { data = JSON.parse(body) } catch { throw new HttpError(400, 'Invalid JSON.') }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new HttpError(400, 'Invalid request.')
+  try { data = JSON.parse(body) } catch { throw new HttpError(400, 'The request body is not valid JSON.') }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new HttpError(400, 'The request format is not valid.')
   return data
 }
 
@@ -43,7 +43,7 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
     let bucket = buckets.get(key)
     if (!bucket || bucket.reset < at) buckets.set(key, bucket = { count: 0, reset: at + windowMs })
     bucket.count++
-    if (bucket.count > max) throw new HttpError(429, 'Too many requests. Try again later.')
+    if (bucket.count > max) throw new HttpError(429, 'Too many requests. Please wait a moment and try again.')
   }
   function clientIp(req) {
     if (trustProxy) {
@@ -54,30 +54,30 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
   }
   function walletAuth(req) {
     const wallet = rewards.verifyToken(bearer(req), 'user')
-    if (!wallet) throw new HttpError(401, 'Wallet session expired. Sign in again.')
+    if (!wallet) throw new HttpError(401, 'Your wallet session has ended. Please sign in again.')
     return wallet
   }
   async function adminAuth(req) {
-    if (!adminReady) throw new HttpError(503, 'Admin access is disabled. Configure Supabase admin auth or set ADMIN_PASSWORD (at least 12 characters) and restart.')
+    if (!adminReady) throw new HttpError(503, 'Administrator sign-in is not available right now.')
     const token = bearer(req)
-    if (!token) throw new HttpError(401, 'Admin session expired. Sign in again.')
+    if (!token) throw new HttpError(401, 'Your administrator session has ended. Please sign in again.')
     if (passwordReady && rewards.verifyToken(token, 'admin') === 'operator') return
     if (supabaseAdmin) {
       const result = await supabaseAdmin.verify(token)
       if (result.ok) return
-      if (result.reason === 'forbidden') throw new HttpError(403, 'This account does not have admin access.')
+      if (result.reason === 'forbidden') throw new HttpError(403, 'This account does not have access to task management.')
     }
-    throw new HttpError(401, 'Admin session expired. Sign in again.')
+    throw new HttpError(401, 'Your administrator session has ended. Please sign in again.')
   }
 
   return async function api(req, res, next) {
-    if (!req.url?.startsWith('/api/')) return next ? next() : send(res, 404, { error: 'Not found.' })
+    if (!req.url?.startsWith('/api/')) return next ? next() : send(res, 404, { error: 'We could not find that page.' })
     try {
       const origin = req.headers.origin
       if (!['GET', 'HEAD'].includes(req.method) && origin) {
         let host
         try { host = new URL(origin).host } catch {}
-        if (siteOrigin ? origin !== siteOrigin : host !== req.headers.host) throw new HttpError(403, 'Cross-origin requests are not allowed.')
+        if (siteOrigin ? origin !== siteOrigin : host !== req.headers.host) throw new HttpError(403, 'Requests from this page are not allowed.')
       }
       const ip = clientIp(req)
       const path = req.url.split('?')[0]
@@ -108,7 +108,7 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
       if (route === 'POST /api/buyer/verify') {
         const wallet = walletAuth(req)
         limited(`verify:${wallet}`, 10, 600000)
-        if (!verifyBuyer) throw new HttpError(503, 'Buyer verification is not configured yet.')
+        if (!verifyBuyer) throw new HttpError(503, 'Buyer verification is not available right now.')
         const { hash } = await readJson(req)
         const proof = await verifyBuyer(wallet, hash)
         const view = rewards.markBuyer(wallet, proof.txHash, proof.block)
@@ -135,14 +135,14 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
       }
       if (route === 'POST /api/admin/session') {
         limited(`admin:${ip}`, 8, 900000)
-        if (!adminReady) throw new HttpError(503, 'Admin access is disabled. Configure Supabase admin auth or set ADMIN_PASSWORD (at least 12 characters) and restart.')
+        if (!adminReady) throw new HttpError(503, 'Administrator sign-in is not available right now.')
         const input = await readJson(req)
         if (input.email !== undefined) {
-          if (!supabaseAdmin) throw new HttpError(400, 'Supabase sign-in is not enabled.')
+          if (!supabaseAdmin) throw new HttpError(400, 'Email sign-in is not available right now.')
           return send(res, 200, await supabaseAdmin.signIn(input.email, input.password))
         }
-        if (!passwordReady) throw new HttpError(400, 'Password sign-in is not enabled. Use Supabase sign-in.')
-        if (!sameSecret(input.password || '', adminPassword)) throw new HttpError(401, 'Incorrect admin password.')
+        if (!passwordReady) throw new HttpError(400, 'Password sign-in is not available right now.')
+        if (!sameSecret(input.password || '', adminPassword)) throw new HttpError(401, 'That password is not correct.')
         return send(res, 200, { token: rewards.token('admin', 'operator', 28800000), method: 'password' })
       }
       if (path.startsWith('/api/admin/')) {
@@ -166,12 +166,12 @@ export function createApi({ rewards, adminPassword, trustProxy = false, verifyBu
           return res.end(rewards.exportCsv())
         }
       }
-      throw new HttpError(404, 'Endpoint not found.')
+      throw new HttpError(404, 'That request is not available.')
     } catch (error) {
       if (error instanceof HttpError) return send(res, error.status, { error: error.message })
-      if (error?.code === 'INVALID_ARGUMENT') return send(res, 400, { error: 'Invalid input.' })
+      if (error?.code === 'INVALID_ARGUMENT') return send(res, 400, { error: 'Some details are not valid. Please check and try again.' })
       console.error('Rewards API error:', error?.message || error)
-      return send(res, 500, { error: 'The service could not complete that request. Try again.' })
+      return send(res, 500, { error: 'The service is temporarily unavailable. Please try again.' })
     }
   }
 }

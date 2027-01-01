@@ -67,17 +67,17 @@ export function createSupabaseAdmin({
         signal: AbortSignal.timeout(10000)
       })
     } catch {
-      throw new HttpError(503, 'Supabase verification is unavailable. Try again.')
+      throw new HttpError(503, 'Sign-in verification is temporarily unavailable. Please try again.')
     }
     if (response.status === 401 || response.status === 403) {
       const result = { ok: false, reason: 'invalid' }
       remember(key, result, Math.min(cacheMs, 5000), expiresAt)
       return result
     }
-    if (!response.ok) throw new HttpError(503, 'Supabase verification is unavailable. Try again.')
+    if (!response.ok) throw new HttpError(503, 'Sign-in verification is temporarily unavailable. Please try again.')
     const user = await readJson(response)
     if (!user || typeof user.id !== 'string' || !user.id) {
-      throw new HttpError(503, 'Supabase verification is unavailable. Try again.')
+      throw new HttpError(503, 'Sign-in verification is temporarily unavailable. Please try again.')
     }
     const result = hasAdminRole(user, adminRole)
       ? { ok: true, userId: user.id }
@@ -88,7 +88,7 @@ export function createSupabaseAdmin({
 
   async function signIn(email, password) {
     if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
-      throw new HttpError(400, 'Enter your admin email and password.')
+      throw new HttpError(400, 'Enter your email and password.')
     }
     let response
     try {
@@ -99,25 +99,22 @@ export function createSupabaseAdmin({
         signal: AbortSignal.timeout(10000)
       })
     } catch {
-      throw new HttpError(503, 'Supabase sign-in is unavailable. Try again.')
+      throw new HttpError(503, 'Sign-in is temporarily unavailable. Please try again.')
     }
     const payload = await readJson(response)
     if (!response.ok) {
       if (response.status === 400 || response.status === 401) {
-        const message = typeof payload?.error_description === 'string'
-          ? payload.error_description
-          : typeof payload?.msg === 'string' ? payload.msg : 'Incorrect admin email or password.'
-        throw new HttpError(401, message)
+        throw new HttpError(401, 'That email or password is not correct.')
       }
-      if (response.status === 429) throw new HttpError(429, 'Too many sign-in attempts. Try again later.')
-      throw new HttpError(503, 'Supabase sign-in is unavailable. Try again.')
+      if (response.status === 429) throw new HttpError(429, 'Too many sign-in attempts. Please wait a moment and try again.')
+      throw new HttpError(503, 'Sign-in is temporarily unavailable. Please try again.')
     }
     const token = payload?.access_token
-    if (typeof token !== 'string' || !token) throw new HttpError(503, 'Supabase sign-in is unavailable. Try again.')
+    if (typeof token !== 'string' || !token) throw new HttpError(503, 'Sign-in is temporarily unavailable. Please try again.')
     const verified = await verify(token)
     if (!verified.ok) {
-      if (verified.reason === 'forbidden') throw new HttpError(403, 'This account does not have admin access.')
-      throw new HttpError(401, 'Admin sign-in failed. Try again.')
+      if (verified.reason === 'forbidden') throw new HttpError(403, 'This account does not have access to task management.')
+      throw new HttpError(401, 'Sign-in could not be completed. Please try again.')
     }
     return { token, method: 'supabase' }
   }

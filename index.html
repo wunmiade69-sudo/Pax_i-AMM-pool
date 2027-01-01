@@ -35,7 +35,7 @@
   <section class="details">
     <div class="section-head">
       <h2>Sale batches</h2>
-      <span>300M GOKE · $300K max</span>
+      <span>300M GOKE · $300K total</span>
     </div>
     <div class="batch-list">
       <div class="batch-row">
@@ -44,21 +44,21 @@
       </div>
       <div class="batch-row">
         <div class="batch-meta"><span>Batch 2</span><b>100M GOKE</b></div>
-        <output id="batch1">48h after prior sellout</output>
+        <output id="batch1">48h after Batch 1 sells out</output>
       </div>
       <div class="batch-row">
         <div class="batch-meta"><span>Batch 3</span><b>150M GOKE</b></div>
-        <output id="batch2">48h after prior sellout</output>
+        <output id="batch2">48h after Batch 2 sells out</output>
       </div>
     </div>
     <p class="batch-note">Instant delivery.</p>
     <div class="row" id="links" hidden><a id="contract">Presale ↗</a><a id="token">GOKE ↗</a><button id="refresh">Refresh</button></div>
     <details id="rules"><summary>Rules</summary>
       <ul>
-        <li>Treasury approval required; it can expire or be revoked and does not reserve tokens.</li>
-        <li>1% of each batch per wallet, across all purchases. Orders fill on-chain.</li>
-        <li>Each batch stays open until sold out. No refunds.</li>
-        <li>Fee added in the same stablecoin, rounded up. BNB gas separate.</li>
+        <li>Purchases require approval from the Goke team. Approval may be time-limited and does not reserve GOKE.</li>
+        <li>Each wallet can buy up to 1% of a batch in total. Purchases are recorded on BNB Smart Chain.</li>
+        <li>Each batch remains open until sold out. All purchases are final.</li>
+        <li>A 3% fee is added in the same token and rounded up. BNB network fees are separate.</li>
       </ul>
     </details>
     <details id="receipts"><summary>Purchase receipt</summary>
@@ -68,7 +68,7 @@
     </details>
   </section>
   <article>
-    <div class="top"><h2 id="title">Buy GOKE</h2><small id="mode">Preview</small></div>
+    <div class="top"><h2 id="title">Buy GOKE</h2><small id="mode">Estimate</small></div>
     <p id="hint"></p>
     <div class="pay-choice">
       <small>Pay with</small>
@@ -83,7 +83,7 @@
     <div class="info">Fee (3%) <b id="fee">—</b></div>
     <div class="info">Total before gas <b id="total" aria-live="polite">—</b></div>
     <p id="quote" hidden></p>
-    <button id="action" disabled>Not open yet</button>
+    <button id="action" disabled>Review estimate</button>
     <p id="status" role="status">No wallet needed.</p>
     <a hidden id="tx">View transaction ↗</a>
   </article>

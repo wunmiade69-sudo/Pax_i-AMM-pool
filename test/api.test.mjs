@@ -93,6 +93,6 @@ test('Supabase admin role gates every admin route without a local admin password
   assert.equal((await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer '+token}})).status,200)
   const forbidden=await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer supabase-nonadmin-token'}})
   assert.equal(forbidden.status,403)
-  assert.match(await forbidden.text(),/admin access/)
+  assert.match(await forbidden.text(),/access to task management/)
   assert.equal((await fetch(url+'/api/admin/overview',{headers:{Authorization:'Bearer invalid-token'}})).status,401)
 })

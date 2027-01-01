@@ -47,12 +47,12 @@ function setStatus(text, hash = '') {
 function updateUnlockPreview() {
   const value = $('term').value
   if (value === 'permanent') {
-    $('unlockPreview').textContent = 'Permanent lock — no unlock date and no withdrawal.'
+    $('unlockPreview').textContent = 'Permanent lock — no unlock date; the LP tokens cannot be withdrawn.'
     return
   }
   const days = Number(value)
   const when = new Date((Math.floor(Date.now() / 1000) + days * 86400) * 1000)
-  $('unlockPreview').textContent = `Approximate unlock: ${utcTime(when.getTime())} (at least ${days} days from the locking block).`
+  $('unlockPreview').textContent = `Approximate unlock: ${utcTime(when.getTime())} (at least ${days} days after your lock is confirmed).`
 }
 
 function updatePairLine() {
@@ -64,7 +64,7 @@ function updatePairLine() {
     label.textContent = short(pair, 8, 6)
   } else {
     link.hidden = true
-    label.textContent = !lockAddress ? 'Lock contract not configured' : !saleAddress || !token ? 'Pool token unavailable' : `No GOKE/${symbol} pool found yet`
+    label.textContent = !lockAddress ? 'Available at launch' : !saleAddress || !token ? 'GOKE not available yet' : `No GOKE/${symbol} pool yet`
   }
 }
 
@@ -80,7 +80,7 @@ async function refresh() {
   updatePairLine()
   const owner = signer?.address
   if (!owner) {
-    $('wallet').textContent = 'Not connected'
+    $('wallet').textContent = 'No wallet connected'
     preview()
     return
   }
@@ -101,26 +101,26 @@ function preview() {
   const action = $('action')
   action.disabled = true
   if (!lockAddress) {
-    action.textContent = 'Lock contract not configured'
-    $('quote').textContent = 'Deploy GokeLiquidityLock and set VITE_GOKE_LOCK, then rebuild the site.'
+    action.textContent = 'Available at launch'
+    $('quote').textContent = 'LP locking opens at launch. You can review how it works now.'
     $('balance').textContent = 'LP tokens to lock'
     return
   }
   if (!saleAddress) {
-    action.textContent = 'Pool token unavailable'
-    $('quote').textContent = 'Set VITE_GOKE_PRESALE so the page can resolve the GOKE token and its PancakeSwap pairs.'
+    action.textContent = 'Available at launch'
+    $('quote').textContent = 'LP locking opens when the GOKE pool launches.'
     return
   }
   if (!token) {
-    action.textContent = 'Pool token unavailable'
-    $('quote').textContent = 'The GOKE token could not be read from the presale contract. Check the RPC connection and configuration.'
+    action.textContent = 'Pool not open yet'
+    $('quote').textContent = 'The GOKE token is not available yet. Please refresh in a moment.'
     return
   }
   if (!signer) {
     action.textContent = 'Connect wallet'
     action.disabled = false
     $('balance').textContent = 'LP tokens to lock'
-    $('quote').textContent = 'Connect a BSC wallet to view your LP balance and lock tokens.'
+    $('quote').textContent = 'Connect a BNB Smart Chain wallet to view your LP balance and lock tokens.'
     return
   }
   if (!wallet) {
@@ -128,9 +128,9 @@ function preview() {
     return
   }
   if (!pair) {
-    action.textContent = 'No pool found'
+    action.textContent = 'No pool yet'
     $('balance').textContent = 'LP tokens to lock'
-    $('quote').textContent = `There is no PancakeSwap V2 GOKE/${symbol} pair yet. Add liquidity first.`
+    $('quote').textContent = `The GOKE/${symbol} pool has not opened yet. Add liquidity to get started.`
     return
   }
   $('balance').textContent = `Available: ${formatEther(wallet.balance)} LP`
@@ -150,28 +150,28 @@ function preview() {
   }
   if (amount <= 0n) {
     action.textContent = 'Enter an LP amount'
-    $('quote').textContent = 'Enter an amount greater than zero.'
+    $('quote').textContent = 'Enter an amount above zero.'
     return
   }
   if (amount > wallet.balance) {
-    action.textContent = 'Insufficient LP balance'
+    action.textContent = 'Not enough LP tokens'
     $('quote').textContent = `Your wallet holds ${formatEther(wallet.balance)} LP for this pair.`
     return
   }
   if (amount > (1n << 128n) - 1n) {
-    action.textContent = 'Amount too large'
+    action.textContent = 'Amount is too large'
     $('quote').textContent = 'Enter a smaller LP amount.'
     return
   }
   const term = $('term').value
   if (wallet.allowance < amount) {
     action.textContent = `Approve ${formatEther(amount)} LP`
-    $('quote').textContent = 'First approve the lock contract to transfer this LP amount. Approval does not lock tokens yet.'
+    $('quote').textContent = 'Approve the lock contract to transfer this LP amount. Approval does not lock your tokens yet.'
   } else {
     action.textContent = term === 'permanent' ? 'Lock permanently' : 'Lock LP tokens'
     $('quote').textContent = term === 'permanent'
-      ? 'Permanent lock: these LP tokens can never be withdrawn by anyone.'
-      : 'The unlock timestamp is fixed when your lock transaction confirms. Only you can withdraw after that time.'
+      ? 'Permanent lock: the LP tokens cannot be withdrawn.'
+      : 'The unlock date is fixed when your lock transaction confirms. Only you can withdraw after that time.'
   }
   action.disabled = false
   order = { amount, term }
@@ -179,13 +179,13 @@ function preview() {
 
 async function connect() {
   const eth = window.ethereum
-  if (!eth) throw new Error('Open this page in a wallet browser or install MetaMask.')
+  if (!eth) throw new Error('Open this page in a wallet-enabled browser or install MetaMask.')
   await eth.request({ method: 'eth_requestAccounts' })
   if (BigInt(await eth.request({ method: 'eth_chainId' })) !== 56n) {
     await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] })
   }
   const provider = new BrowserProvider(eth)
-  if ((await provider.getNetwork()).chainId !== 56n) throw new Error('Switch to BNB Smart Chain.')
+  if ((await provider.getNetwork()).chainId !== 56n) throw new Error('Switch to BNB Smart Chain to continue.')
   signer = await provider.getSigner()
   for (const event of ['accountsChanged', 'chainChanged']) eth.on?.(event, () => location.reload())
   await refresh()
@@ -195,16 +195,16 @@ async function transactLock() {
   if (!lockAddress || !saleAddress || !token) return
   if (!signer) return connect()
   if (!order || !pair) return
-  if ((await signer.provider.getNetwork()).chainId !== 56n) throw new Error('Switch to BNB Smart Chain.')
+  if ((await signer.provider.getNetwork()).chainId !== 56n) throw new Error('Switch to BNB Smart Chain to continue.')
   const { amount, term } = order
-  if (amount > wallet.balance) throw new Error('LP balance changed. Refresh and try again.')
+  if (amount > wallet.balance) throw new Error('Your LP balance changed. Refresh and try again.')
   if (wallet.allowance < amount) {
     const lp = new Contract(pair, ercAbi, signer)
     await lp.approve.staticCall(lockAddress, amount)
     const tx = await lp.approve(lockAddress, amount)
     $('tx').href = `https://bscscan.com/tx/${tx.hash}`
     $('tx').hidden = false
-    setStatus('Approving LP tokens…')
+    setStatus('Confirm the LP approval in your wallet…')
     await tx.wait()
     haptic(10)
     setStatus('Approval confirmed. Review the amount and term, then lock your LP tokens.')
@@ -218,7 +218,7 @@ async function transactLock() {
   const tx = await vault.lock(pair, amount, unlockAt)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
   $('tx').hidden = false
-  setStatus('Review the lock transaction in your wallet, then wait for confirmation.')
+  setStatus('Confirm the lock transaction in your wallet…')
   const receipt = await tx.wait()
   haptic([16, 35, 24])
   let id = null
@@ -235,7 +235,7 @@ async function transactLock() {
     switchTab('withdraw', false)
     $('lockId').value = id.toString()
     await lookup(id)
-    setStatus(`Locked successfully as lock #${id}. Save this ID to withdraw after the unlock date.`, receipt.hash)
+    setStatus(`Locked successfully as lock #${id}. Keep this ID to withdraw after the unlock date.`, receipt.hash)
   } else {
     setStatus('Lock confirmed. Save the transaction hash and look up your lock ID.', receipt.hash)
   }
@@ -244,15 +244,15 @@ async function transactLock() {
 async function lookup(arg) {
   const result = $('lockResult')
   result.replaceChildren()
-  if (!lockAddress) throw new Error('The lock contract is not configured yet.')
+  if (!lockAddress) throw new Error('Locking is not available yet.')
   const raw = String(arg ?? $('lockId').value).trim()
-  if (!/^\d+$/.test(raw) || /^0+$/.test(raw)) throw new Error('Enter a positive lock ID.')
+  if (!/^\d+$/.test(raw) || /^0+$/.test(raw)) throw new Error('Enter a valid lock ID.')
   const id = BigInt(raw)
   const provider = signer?.provider ?? rpc
   const vault = new Contract(lockAddress, lockAbi, provider)
   const [record, block] = await Promise.all([vault.getLock(id), provider.getBlock('latest')])
   if (record.amount === 0n || record.owner.toLowerCase() === ZeroAddress.toLowerCase()) {
-    result.append(el('p', { class: 'notice', text: `No active lock exists for ID ${raw}. It may never have existed or may already have been withdrawn.` }))
+    result.append(el('p', { class: 'notice', text: `No active lock was found for ID ${raw}. It may have been withdrawn, or the ID may not exist.` }))
     return
   }
   const permanent = record.unlockAt === MAX_UINT64
@@ -266,16 +266,16 @@ async function lookup(arg) {
     ? el('span', { class: 'badge neutral', text: 'Permanent' })
     : unlocked ? el('span', { class: 'badge ok', text: 'Unlocked' }) : el('span', { class: 'badge warn', text: 'Locked' })))
   if (permanent) {
-    result.append(el('p', { class: 'small muted', text: 'This lock is permanent. It cannot be withdrawn by the owner or an admin.' }))
+    result.append(el('p', { class: 'small muted', text: 'This lock is permanent. The LP tokens cannot be withdrawn.' }))
     return
   }
   if (!unlocked) {
-    result.append(el('p', { class: 'small muted', text: `Withdrawal opens ${utcTime(Number(record.unlockAt) * 1000)}. Only the owner can withdraw then.` }))
+    result.append(el('p', { class: 'small muted', text: `Withdrawals open ${utcTime(Number(record.unlockAt) * 1000)}. Only the lock owner can withdraw.` }))
     return
   }
   if (!signer) {
     result.append(el('button', {
-      class: 'btn gold block', type: 'button', text: 'Connect owner wallet to withdraw',
+      class: 'btn gold block', type: 'button', text: 'Connect the owner wallet to withdraw',
       onclick: () => run(async () => {
         await connect()
         await lookup(raw)
@@ -284,7 +284,7 @@ async function lookup(arg) {
     return
   }
   if (record.owner.toLowerCase() !== signer.address.toLowerCase()) {
-    result.append(el('p', { class: 'small muted', text: `Connected wallet ${short(signer.address, 6, 4)} is not the lock owner. Switch to the owner wallet to withdraw.` }))
+    result.append(el('p', { class: 'small muted', text: `This wallet (${short(signer.address, 6, 4)}) is not the lock owner. Connect the owner wallet to withdraw.` }))
     return
   }
   result.append(el('button', {
@@ -294,13 +294,13 @@ async function lookup(arg) {
 }
 
 async function withdraw(id) {
-  if (!signer) throw new Error('Connect the owner wallet first.')
+  if (!signer) throw new Error('Connect the wallet that created the lock first.')
   const vault = new Contract(lockAddress, lockAbi, signer)
   await vault.withdraw.staticCall(id)
   const tx = await vault.withdraw(id)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
   $('tx').hidden = false
-  setStatus('Waiting for withdrawal confirmation…')
+  setStatus('Waiting for confirmation…')
   await tx.wait()
   haptic([16, 35, 24])
   await refresh()
@@ -339,7 +339,7 @@ async function initialize() {
     $('lockLink').href = `https://bscscan.com/address/${lockAddress}`
     $('lockLinks').hidden = false
   } else {
-    $('lockAddress').textContent = 'Not configured'
+    $('lockAddress').textContent = 'Available at launch'
   }
   $('createTab').onclick = () => switchTab('create')
   $('withdrawTab').onclick = () => switchTab('withdraw')
@@ -360,6 +360,7 @@ async function initialize() {
     }
   })
   updateUnlockPreview()
+  updatePairLine()
   if (!lockAddress || !saleAddress) {
     preview()
     return

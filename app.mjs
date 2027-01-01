@@ -1,7 +1,7 @@
 import {BrowserProvider, JsonRpcProvider, Contract, formatEther as fmt, parseEther} from 'ethers'
 import {quote,launchAmount} from './quote.mjs'
 import {saleAddress,saleAbi} from './sale-config.mjs'
-import {haptic} from './ui.mjs'
+import {errorText,haptic} from './ui.mjs'
 
 let token
 const addresses = {
@@ -104,21 +104,21 @@ async function preview() {
   text('quote','')
 
   if (!saleAddress) {
-    action.textContent = 'Awaiting deployment'
+    action.textContent = 'Available at launch'
     const raw = $('amount').value.trim()
     if (mode === 'swap') {
-      if (!stable) { text('quote','Stablecoin preview is available for USDC and USDT.'); return }
+      if (!stable) { text('quote','Estimates are available for USDC and USDT.'); return }
       if (!raw) { text('quote',`Target rate: 1 ${symbol} = 1,000 GOKE.`); return }
       try {
         const amount = parseEther(raw)
-        if (amount <= 0n) throw Error('Enter an amount greater than zero.')
+        if (amount <= 0n) throw Error('Enter an amount above zero.')
         const out = side === 'buy' ? amount * 1000n : amount / 1000n
-        if (out <= 0n) throw Error('Increase the amount.')
+        if (out <= 0n) throw Error('Enter a larger amount.')
         $('match').value = fmt(out)
         const rate = side === 'buy' ? `1 ${symbol} = 1,000 GOKE` : `1 GOKE = 0.001 ${symbol}`
         const received = out * 995n / 1000n
         text('quote',`${rate}. Estimated receive: ${fmt(received)} ${side === 'buy' ? 'GOKE' : symbol} after 0.5% slippage.`)
-      } catch (e) { text('quote', e.code ? 'Enter a decimal amount with up to 18 places.' : e.message) }
+      } catch (e) { text('quote', e.code ? 'Enter an amount with up to 18 decimal places.' : e.message) }
       return
     }
     if (!raw) {
@@ -131,7 +131,7 @@ async function preview() {
       const q = quote(pool, amount, false, initial)
       $('match').value = fmt(q.paxi)
       text('quote', `Starting price: 1 GOKE ≈ ${+(Number(q.base)/Number(q.paxi)).toPrecision(9)} ${symbol}. Minimums: ${fmt(q.minBase)} ${symbol} and ${fmt(q.minPaxi)} GOKE`)
-    } catch (e) { text('quote', e.code ? 'Enter a decimal amount with up to 18 places.' : e.message) }
+    } catch (e) { text('quote', e.code ? 'Enter an amount with up to 18 decimal places.' : e.message) }
     return
   }
 
@@ -142,28 +142,28 @@ async function preview() {
   const raw = $('amount').value.trim()
   if (!raw) {
     if (first) text('quote', stable ? `1 ${symbol} = 1,000 GOKE, assuming a $1 peg.` : 'Enter the pair token price and deposit to target $0.001 per GOKE.')
-    else if (mode === 'swap' && (!pool || !pool.supply)) text('quote', 'No liquidity in this pool yet. Add liquidity first.')
+    else if (mode === 'swap' && (!pool || !pool.supply)) text('quote', 'This pool does not have liquidity yet. Add liquidity to begin.')
     return
   }
 
   if (mode === 'swap') {
-    if (!pool || !pool.supply) { text('quote', 'No liquidity in this pool yet. Add liquidity first.'); return }
+    if (!pool || !pool.supply) { text('quote', 'This pool does not have liquidity yet. Add liquidity to begin.'); return }
     let amount
-    try { amount = parseEther(raw) } catch { text('quote', 'Enter a decimal amount with up to 18 places.'); return }
-    if (amount <= 0n) { text('quote', 'Enter an amount greater than zero.'); return }
+    try { amount = parseEther(raw) } catch { text('quote', 'Enter an amount with up to 18 decimal places.'); return }
+    if (amount <= 0n) { text('quote', 'Enter an amount above zero.'); return }
     const path = side === 'buy' ? [addresses[symbol], token] : [token, addresses[symbol]]
     let amounts
     try {
       amounts = await new Contract(router,routerAbi,signer?.provider ?? rpc).getAmountsOut(amount,path)
     } catch {
       if (seq !== previewSeq) return
-      text('quote', 'Unable to quote this swap. Check pool liquidity or try a smaller amount.')
+      text('quote', 'A quote is not available for this swap. Try a smaller amount or check the pool liquidity.')
       return
     }
     if (seq !== previewSeq) return
     const q = amounts[1]
     const minOut = q * 995n / 1000n
-    if (minOut <= 0n) { text('quote', 'Increase the amount.'); return }
+    if (minOut <= 0n) { text('quote', 'Enter a larger amount.'); return }
     $('match').value = fmt(q)
     const rateText = side === 'buy'
       ? `1 GOKE ≈ ${+(Number(amount)/Number(q)).toPrecision(8)} ${symbol}`
@@ -171,11 +171,11 @@ async function preview() {
     text('quote', `${rateText}. Minimum received: ${fmt(minOut)} ${side === 'buy' ? 'GOKE' : symbol} (0.5% slippage).`)
     if (!wallet) return
     if (side === 'buy') {
-      if (amount > wallet.balance) { text('quote', `Insufficient ${symbol} balance. Available: ${fmt(wallet.balance)} ${symbol}.`); return }
-      if (!wallet.native || (symbol === 'BNB' && amount >= wallet.native)) { text('quote', 'Keep BNB for gas.'); return }
+      if (amount > wallet.balance) { text('quote', `Not enough ${symbol} in this wallet. Available: ${fmt(wallet.balance)} ${symbol}.`); return }
+      if (!wallet.native || (symbol === 'BNB' && amount >= wallet.native)) { text('quote', 'Keep a little BNB for network fees.'); return }
     } else {
-      if (amount > wallet.tokens) { text('quote', `Insufficient GOKE balance. Available: ${fmt(wallet.tokens)} GOKE.`); return }
-      if (!wallet.native) { text('quote', 'Keep BNB for gas.'); return }
+      if (amount > wallet.tokens) { text('quote', `Not enough GOKE in this wallet. Available: ${fmt(wallet.tokens)} GOKE.`); return }
+      if (!wallet.native) { text('quote', 'Keep a little BNB for network fees.'); return }
     }
     let approve, spend
     if (side === 'buy' && symbol !== 'BNB' && amount > wallet.allowed) { approve = addresses[symbol]; spend = amount }
@@ -191,10 +191,10 @@ async function preview() {
     return
   }
 
-  if (mode === 'remove' && (!pool || !pool.supply)) { text('quote', 'No liquidity position found for this pair.'); return }
+  if (mode === 'remove' && (!pool || !pool.supply)) { text('quote', 'This pair has no liquidity yet.'); return }
   try {
     const amount = parseEther(raw)
-    if (amount <= 0n) { text('quote', 'Enter an amount greater than zero.'); return }
+    if (amount <= 0n) { text('quote', 'Enter an amount above zero.'); return }
     const initial = first ? launchAmount(amount, stable ? parseEther('1') : parseEther($('usd').value || '0')) : undefined
     const q = quote(pool, amount, mode === 'remove', initial)
     $('match').value = fmt(mode === 'remove' ? q.base : q.paxi)
@@ -205,9 +205,9 @@ async function preview() {
       text('quote', `${price}Minimums: ${fmt(q.minBase)} ${symbol} and ${fmt(q.minPaxi)} GOKE.`)
     }
     if (!wallet) return
-    if (mode === 'remove' && amount > wallet.shares) throw Error('Insufficient LP balance.')
-    if (mode === 'add' && (!wallet.native || q.base > wallet.balance || (symbol === 'BNB' && q.base === wallet.native) || q.paxi > wallet.tokens)) throw Error('Check balances and leave BNB for gas.')
-    if (mode === 'remove' && !wallet.native) throw Error('Keep BNB for gas.')
+    if (mode === 'remove' && amount > wallet.shares) throw Error('Not enough LP tokens in this wallet.')
+    if (mode === 'add' && (!wallet.native || q.base > wallet.balance || (symbol === 'BNB' && q.base === wallet.native) || q.paxi > wallet.tokens)) throw Error('Check your balances and keep some BNB for network fees.')
+    if (mode === 'remove' && !wallet.native) throw Error('Keep a little BNB for network fees.')
     let approve, spend
     if (mode === 'remove' && amount > wallet.lpApproved) [approve,spend] = [pair,amount]
     else if (mode === 'add' && q.paxi > wallet.approved) [approve,spend] = [token,q.paxi]
@@ -216,19 +216,19 @@ async function preview() {
     order = {kind: mode === 'remove' ? 'remove' : 'add', ...q, amount, spend, approve}
     action.disabled = false
   } catch (e) {
-    text('quote', e.code ? 'Enter a decimal amount with up to 18 places.' : e.message)
+    text('quote', e.code ? 'Enter an amount with up to 18 decimal places.' : e.message)
   }
 }
 
 async function connect() {
   const eth = window.ethereum
-  if (!eth) throw Error('Open in a wallet browser or install MetaMask.')
+  if (!eth) throw Error('Open this page in a wallet-enabled browser or install MetaMask.')
   await eth.request({method:'eth_requestAccounts'})
   if (BigInt(await eth.request({method:'eth_chainId'})) !== 56n) {
     await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x38'}]})
   }
   const provider = new BrowserProvider(eth)
-  if ((await provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain.')
+  if ((await provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain to continue.')
   signer = await provider.getSigner()
   for (const event of ['accountsChanged','chainChanged']) eth.on?.(event,()=>location.reload())
   await refresh()
@@ -239,7 +239,7 @@ async function transact() {
   if (!wallet) return refresh()
   const q = order
   if (!q) return
-  if ((await signer.provider.getNetwork()).chainId !== 56n) throw Error('Switch to BSC.')
+  if ((await signer.provider.getNetwork()).chainId !== 56n) throw Error('Switch to BNB Smart Chain to continue.')
   const dex = new Contract(router,routerAbi,signer)
   const deadline = Math.floor(Date.now()/1000)+600
   $('tx').hidden = true
@@ -262,7 +262,7 @@ async function transact() {
       args = [q.amount,q.minOut,q.path,signer.address,deadline]
     }
     const result = await method.staticCall(...args)
-    if (result === false) throw Error('Approval declined by token.')
+    if (result === false) throw Error('The token approval was not completed.')
     text('status','Review the transaction in your wallet.')
     const tx = await method(...args)
     $('tx').href = `https://bscscan.com/tx/${tx.hash}`
@@ -274,7 +274,7 @@ async function transact() {
       text('status','Approval confirmed. Review the quote before continuing.')
     } else {
       $('amount').value = ''
-      text('status', q.side === 'buy' ? 'GOKE purchased.' : 'GOKE sold.')
+      text('status', q.side === 'buy' ? 'GOKE purchase complete.' : 'GOKE sale complete.')
     }
     await refresh()
     return
@@ -297,7 +297,7 @@ async function transact() {
       : [token,addresses[symbol],q.paxi,q.base,minPaxi,minBase,...tail]
   }
   const result = await method.staticCall(...args)
-  if (result === false) throw Error('Approval declined by token.')
+  if (result === false) throw Error('The token approval was not completed.')
   text('status','Review the transaction in your wallet.')
   const tx = await method(...args)
   $('tx').href = `https://bscscan.com/tx/${tx.hash}`
@@ -315,7 +315,7 @@ async function run(task) {
   controls.forEach(el => { el.disabled = true })
   text('status','')
   try { await task() }
-  catch (e) { text('status', e.shortMessage || e.message || 'Request failed. Refresh and retry.') }
+  catch (e) { text('status', errorText(e)) }
   finally {
     controls.forEach(el => { if (el.isConnected) el.disabled = false })
     await preview()
@@ -392,15 +392,15 @@ async function initialize() {
     $('refresh').parentElement.hidden = true
     for (const id of ['add','swap','buy','sell','buyUsdt','symbol','usd','amount','match']) $(id).disabled = false
     pool = {base:0n,paxi:0n,supply:0n}
-    text('hint','Initial liquidity calculator · Preview')
+    text('hint','Liquidity calculator · Estimate')
     text('rate','Target starting price: $0.001 per GOKE')
     $('amount').value = '10'
     await preview()
-    text('status','GOKE is not deployed. This is a free estimate.')
+    text('status','GOKE opens at launch. This is a free estimate, and nothing is signed or sent.')
     return
   }
   token = await new Contract(saleAddress,saleAbi,rpc).token()
   $('token').href = `https://bscscan.com/token/${token}`
   await run(refresh)
 }
-initialize().catch(()=>text('status','Cannot load GOKE. Reload to retry.'))
+initialize().catch(()=>text('status','GOKE could not be loaded. Please reload to try again.'))

@@ -51,7 +51,7 @@ test('Supabase role must come from app_metadata, never user_metadata', async () 
     }
   })
   assert.deepEqual(await admin.verify(access), { ok: false, reason: 'forbidden' })
-  await assert.rejects(admin.signIn('user@example.com', 'secret-password'), (error) => error.status === 403 && /admin access/.test(error.message))
+  await assert.rejects(admin.signIn('user@example.com', 'secret-password'), (error) => error.status === 403 && /access to task management/.test(error.message))
 
   const roles = createSupabaseAdmin({
     ...config,
@@ -70,7 +70,7 @@ test('Supabase errors, invalid tokens and expired tokens are rejected safely', a
   })
   assert.deepEqual(await admin.verify('not-a-jwt'), { ok: false, reason: 'invalid' })
   assert.deepEqual(await admin.verify('a.b.c'), { ok: false, reason: 'invalid' })
-  await assert.rejects(admin.signIn('user@example.com', 'wrong-password'), (error) => error.status === 401 && /Invalid login credentials/.test(error.message))
+  await assert.rejects(admin.signIn('user@example.com', 'wrong-password'), (error) => error.status === 401 && /email or password is not correct/.test(error.message))
   await assert.rejects(admin.signIn('', 'password'), (error) => error.status === 400)
 
   const expired = tokenFor({ exp: Math.floor(Date.now() / 1000) - 60 })
