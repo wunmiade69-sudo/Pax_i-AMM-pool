@@ -1,6 +1,6 @@
 # Goke — BNB Smart Chain
 
-**Goke means “to rise.”** Project Goke is the main product; Goke Token (GOKE) is the project’s own currency. The mark carries that meaning: a rising spark and sunrise rays above the GOKE coin, and a bold “G” whose inner bar lifts upward. The brand also draws on the biblical Hebrew word קוּם (_qûm_), “to rise” or “stand up.”
+**Goke means “to rise.”** Project Goke is the main product; Goke Token (GOKE) is the project’s own currency. The mark carries that meaning. The brand also draws on the biblical Hebrew word קוּם (_qûm_), “to rise” or “stand up.”
 
 `contracts/Goke.sol` contains a fixed-supply OpenZeppelin ERC20, a three-batch presale and an independent LP-token lock contract. The presale creates its own GOKE token. It has no connection to PAXI.
 
