@@ -115,23 +115,39 @@ Each wallet is limited to 1% of each batch. The treasury records off-chain eligi
 
 ## PinkLock liquidity lock wrapper (`contracts/GokeLiquidityLock.sol`)
 
-**This contract is NOT the custodian of the locked LP tokens. PinkLock is.**
+**The custodian of the locked LP tokens is PinkLock V2, not this contract.**
 
-`GokeLiquidityLock` is a thin owner-only wrapper around PinkLock (the recognized third-party on-chain locker) on BNB Smart Chain. It holds the PancakeSwap V2 LP tokens and delegates the actual locking to PinkLock.
+`GokeLiquidityLock` is a thin owner-only wrapper around PinkLock V2 (the recognized
+third-party on-chain locker) on BNB Smart Chain. The wrapper initiates the lock and
+can reclaim it after expiry, but custody of the LP tokens rests with PinkLock V2 once
+locked.
 
 ### Deployment and usage
 
-1. Deploy `GokeLiquidityLock` with the PancakeSwap V2 pair (LP token) address as the constructor argument. The deployer becomes the owner and beneficiary.
-2. The owner transfers **100% of the PancakeSwap V2 LP tokens** to the deployed wrapper address.
-3. The owner calls `lock(duration)` on the wrapper. The wrapper approves PinkLock to spend the LP balance and calls PinkLock's `lock(lpToken, amount, unlockTime, beneficiary)`, where `unlockTime = block.timestamp + duration` and `beneficiary` is the project owner.
+1. Deploy `GokeLiquidityLock` with the PancakeSwap V2 pair (LP token) address as the
+   constructor argument. The deployer becomes the owner and beneficiary.
+2. The owner **approves the wrapper** to spend their LP tokens (no manual pre-transfer
+   needed — the wrapper pulls the LP into itself via `transferFrom` inside `lock()`).
+3. The owner calls `lock(duration)` on the wrapper. The wrapper pulls ALL LP tokens
+   held by the owner into itself, approves PinkLock V2, then calls PinkLock's
+   `lock(owner(), lpToken, true, amt, block.timestamp + duration, "Goke DEX LP lock")`.
+   The owner is the beneficiary recorded by PinkLock and can withdraw directly from
+   PinkLock after expiry.
 4. `lock(duration)` can only be called once. `duration` must be at least 30 days.
-5. After the lock expires, the owner calls PinkLock's `withdraw` to reclaim the LP (planned for migration to the project's own chain in Phase 3).
+   Default duration is `63072000` seconds (2 years), matching the site's
+   "Liquidity Locked 2Y" badge.
+5. After the lock expires, the owner calls `unlock()` on the wrapper, which calls
+   PinkLock's `unlock(lockId)` to reclaim the LP back to the owner (planned for
+   migration to the project's own chain in Phase 3).
 
 ### Safety
 
-- PinkLock BSC address used: `0x71B07974B85678494d6A740cE2249594356C79c6` — confirm against PinkLock's official docs before deployment.
-- The wrapper holds the LP tokens only momentarily between the owner's transfer and the PinkLock deposit; custody rests with PinkLock once locked.
-- Use `getLockDetails()` to read `(lpToken, pinkLockAddress, beneficiary, unlockTime, isLocked)`.
+- PinkLock V2 BSC address used:
+  `0x407993575c91ce7643a4d4cCACc9A98c36eE1BBE` (verified on BscScan write ABI).
+  Confirm against PinkLock's official docs before mainnet deployment.
+- `lock()` is one-time only and gated by `onlyOwner`.
+- `getLockDetails()` returns `(lpToken, pinkLock, beneficiary, unlockTime, lockId, isLocked)`.
+- Custody rests with PinkLock V2 once locked; the wrapper never holds the LP long-term.
 
 ## Tests
 
