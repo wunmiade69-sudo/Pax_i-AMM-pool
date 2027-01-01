@@ -113,6 +113,26 @@ Each wallet is limited to 1% of each batch. The treasury records off-chain eligi
 - Save the lock ID. The Withdraw tab shows the owner, amount and unlock date, and enables withdrawal only for the owner after unlock. Permanent locks can never be withdrawn.
 - LP locking does not protect against impermanent loss, price changes or underlying pool issues.
 
+## PinkLock liquidity lock wrapper (`contracts/GokeLiquidityLock.sol`)
+
+**This contract is NOT the custodian of the locked LP tokens. PinkLock is.**
+
+`GokeLiquidityLock` is a thin owner-only wrapper around PinkLock (the recognized third-party on-chain locker) on BNB Smart Chain. It holds the PancakeSwap V2 LP tokens and delegates the actual locking to PinkLock.
+
+### Deployment and usage
+
+1. Deploy `GokeLiquidityLock` with the PancakeSwap V2 pair (LP token) address as the constructor argument. The deployer becomes the owner and beneficiary.
+2. The owner transfers **100% of the PancakeSwap V2 LP tokens** to the deployed wrapper address.
+3. The owner calls `lock(duration)` on the wrapper. The wrapper approves PinkLock to spend the LP balance and calls PinkLock's `lock(lpToken, amount, unlockTime, beneficiary)`, where `unlockTime = block.timestamp + duration` and `beneficiary` is the project owner.
+4. `lock(duration)` can only be called once. `duration` must be at least 30 days.
+5. After the lock expires, the owner calls PinkLock's `withdraw` to reclaim the LP (planned for migration to the project's own chain in Phase 3).
+
+### Safety
+
+- PinkLock BSC address used: `0x71B07974B85678494d6A740cE2249594356C79c6` — confirm against PinkLock's official docs before deployment.
+- The wrapper holds the LP tokens only momentarily between the owner's transfer and the PinkLock deposit; custody rests with PinkLock once locked.
+- Use `getLockDetails()` to read `(lpToken, pinkLockAddress, beneficiary, unlockTime, isLocked)`.
+
 ## Tests
 
 `npm test` runs the presale, quote, LP lock, rewards, Supabase admin, HTTP API and Vercel forwarding suites. The lock test deploys the compiled contracts to local Anvil and verifies minimum-term enforcement, owner-only withdrawal and redemption after unlock. `node --test test/rewards.test.mjs test/api.test.mjs test/supabase.test.mjs` is a faster subset that uses the experimental `node:sqlite` module.
